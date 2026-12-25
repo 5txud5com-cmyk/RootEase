@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RootEase</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_diagnostics">Readiness</string>
+    <string name="nav_banks">Banks</string>
+    <string name="nav_plugins">Plugins</string>
+    <string name="nav_tools">Tools</string>
+
+    <!-- Top Bar -->
+    <string name="action_reboot_menu">Advanced Reboot</string>
+    <string name="action_switch_language">RU</string>
+    <string name="action_refresh">Refresh</string>
+
+    <!-- Diagnostics Module -->
+    <string name="diag_title">Readiness Wizard</string>
+    <string name="diag_subtitle">System health, Root status, and bank readiness</string>
+    <string name="diag_root_manager">Root Manager</string>
+    <string name="diag_zygisk">Zygisk Status</string>
+    <string name="diag_device">Device &amp; System</string>
+    <string name="diag_checklist_title">Readiness Checklist</string>
+    <string name="diag_no_root">No Root / Preview Mode</string>
+    <string name="diag_not_detected">Not detected</string>
+    <string name="diag_adb_on">USB Debugging is ON (blocked by many banks)</string>
+    <string name="diag_adb_off">USB Debugging is OFF</string>
+    <string name="diag_fix_disable_adb">Disable USB Debugging</string>
+
+    <!-- Banks Module -->
+    <string name="banks_title">Banks &amp; Apps Wizard</string>
+    <string name="banks_subtitle">Adaptive hiding, 1-tap cache clear, and ADB guard</string>
+    <string name="banks_clear_data">Clear Data (pm clear)</string>
+    <string name="banks_cheatsheet_title">Why does the bank still detect Root?</string>
+    <string name="banks_empty">No known banking apps from banks.json were found on this device.</string>
+
+    <!-- Plugins Module -->
+    <string name="plugins_title">Safe Plugin Catalog</string>
+    <string name="plugins_subtitle">Compatibility checks, SHA-256 verification, and bootloop guard</string>
+    <string name="plugins_emergency_disable">Disable All Modules</string>
+    <string name="plugins_emergency_desc">Creates disable flags in /data/adb/modules/* to recover from bootloops</string>
+
+    <!-- Tools Module -->
+    <string name="tools_title">Play Integrity &amp; Utilities</string>
+    <string name="tools_subtitle">BASIC / DEVICE / STRONG verdicts, OTA updates, and shareable report</string>
+    <string name="tools_play_integrity">Play Integrity API Checker</string>
+    <string name="tools_run_check">Run Integrity Check</string>
+    <string name="tools_share_report">Share Readiness Report Card</string>
+    <string name="tools_cloud_sync">Update Cloud Bases (banks.json &amp; plugins.json)</string>
+
+    <!-- Reboot Menu -->
+    <string name="reboot_sheet_title">Advanced Reboot</string>
+    <string name="reboot_system">Normal Reboot (System)</string>
+    <string name="reboot_recovery">Recovery Mode</string>
+    <string name="reboot_bootloader">Bootloader / Fastboot</string>
+    <string name="reboot_fastbootd">Fastbootd (Userspace)</string>
+    <string name="reboot_download">Download Mode (Samsung)</string>
+    <string name="reboot_safe_mode">Safe Mode (Bootloop Recovery)</string>
+    <string name="reboot_power_off">Power Off</string>
+    <string name="reboot_confirm_message">Execute \"%1$s\" now? Unsaved work may be lost.</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_confirm">Confirm</string>
+</resources>

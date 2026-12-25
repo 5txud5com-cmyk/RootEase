@@ -1,0 +1,286 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-26T00:00:00Z",
+  "apps": [
+    {
+      "packageName": "ru.sberbankmobile",
+      "name": {
+        "ru": "СберБанк Онлайн",
+        "en": "SberBank Online"
+      },
+      "category": "ru_bank",
+      "strictness": "critical",
+      "recommendedActions": ["hide_root", "disable_adb", "clear_cache"],
+      "notes": {
+        "ru": "Проверяет отладку по USB, список пакетов (Magisk/KSU/LSPosed), Zygisk-инъекции и размонтирование модулей. Скрывайте также сам RootEase через HMA-OSS.",
+        "en": "Checks USB debugging, installed root manager packages, Zygisk injections, and module mounts. Hide RootEase itself via HMA-OSS as well."
+      }
+    },
+    {
+      "packageName": "com.idamob.tinkoff.android",
+      "name": {
+        "ru": "Т-Банк",
+        "en": "T-Bank"
+      },
+      "category": "ru_bank",
+      "strictness": "critical",
+      "recommendedActions": ["hide_root", "disable_adb", "clear_cache"],
+      "notes": {
+        "ru": "Чувствителен к открытой отладке по USB, нескрытым менеджерам Root и следам Zygisk. При ошибке «Устройство взломано» помогает pm clear + проверка DenyList/umount.",
+        "en": "Sensitive to USB debugging, unhidden root managers, and Zygisk traces. If blocked, run pm clear and verify DenyList/umount."
+      }
+    },
+    {
+      "packageName": "ru.alfabank.mobile.android",
+      "name": {
+        "ru": "Альфа-Банк",
+        "en": "Alfa-Bank"
+      },
+      "category": "ru_bank",
+      "strictness": "critical",
+      "recommendedActions": ["hide_root", "disable_adb", "clear_cache"],
+      "notes": {
+        "ru": "Требует скрытия Root-менеджеров, выключения USB-отладки и корректного скрытия Zygisk (Shamiko / NoHello / umount).",
+        "en": "Requires hidden root managers, USB debugging disabled, and proper Zygisk hiding (Shamiko / NoHello / umount)."
+      }
+    },
+    {
+      "packageName": "ru.vtb24.mobilebanking.android",
+      "name": {
+        "ru": "ВТБ Онлайн",
+        "en": "VTB Online"
+      },
+      "category": "ru_bank",
+      "strictness": "critical",
+      "recommendedActions": ["hide_root", "disable_adb", "clear_cache"],
+      "notes": {
+        "ru": "Блокирует запуск при включённой отладке по USB, наличии root-менеджеров и активных модулях в процессе.",
+        "en": "Blocks launch when USB debugging is enabled, root managers are visible, or modules are mounted."
+      }
+    },
+    {
+      "packageName": "ru.gazprombank.android.mobilebank.app",
+      "name": {
+        "ru": "Газпромбанк",
+        "en": "Gazprombank"
+      },
+      "category": "ru_bank",
+      "strictness": "high",
+      "recommendedActions": ["hide_root", "disable_adb", "clear_cache"],
+      "notes": {
+        "ru": "Проверяет Magisk/KSU/APatch, USB-отладку и Play Integrity / следы модификации системы.",
+        "en": "Checks Magisk/KSU/APatch, USB debugging, and system modification traces."
+      }
+    },
+    {
+      "packageName": "ru.raiffeisennews",
+      "name": {
+        "ru": "Райффайзен Онлайн",
+        "en": "Raiffeisen Online"
+      },
+      "category": "ru_bank",
+      "strictness": "high",
+      "recommendedActions": ["hide_root", "disable_adb"],
+      "notes": {
+        "ru": "Реагирует на USB-отладку, нескрытые пакеты Root и модули LSPosed.",
+        "en": "Detects USB debugging, visible root manager packages, and LSPosed modules."
+      }
+    },
+    {
+      "packageName": "ru.ozon.fintech.apv2",
+      "name": {
+        "ru": "Ozon Банк",
+        "en": "Ozon Bank"
+      },
+      "category": "ru_bank",
+      "strictness": "critical",
+      "recommendedActions": ["hide_root", "disable_adb", "clear_cache"],
+      "notes": {
+        "ru": "Отдельное приложение Ozon Банка с жёсткими проверками Root, ADB и списка пакетов.",
+        "en": "Standalone Ozon Bank app with strict Root, ADB, and package list detection."
+      }
+    },
+    {
+      "packageName": "ru.ozon.app.android",
+      "name": {
+        "ru": "Ozon",
+        "en": "Ozon"
+      },
+      "category": "ru_fintech",
+      "strictness": "high",
+      "recommendedActions": ["hide_root", "disable_adb"],
+      "notes": {
+        "ru": "Встроенные финансовые сервисы Ozon проверяют следы Root и включённую USB-отладку.",
+        "en": "Built-in Ozon fintech modules check for Root traces and enabled USB debugging."
+      }
+    },
+    {
+      "packageName": "ru.yandex.pay",
+      "name": {
+        "ru": "Яндекс Пэй",
+        "en": "Yandex Pay"
+      },
+      "category": "ru_fintech",
+      "strictness": "high",
+      "recommendedActions": ["hide_root", "disable_adb"],
+      "notes": {
+        "ru": "NFC-оплата и финансовые функции требуют скрытия Root и отключённой USB-отладки.",
+        "en": "NFC payments and financial services require hidden Root and disabled USB debugging."
+      }
+    },
+    {
+      "packageName": "ru.nspk.mirpay",
+      "name": {
+        "ru": "Mir Pay",
+        "en": "Mir Pay"
+      },
+      "category": "ru_fintech",
+      "strictness": "high",
+      "recommendedActions": ["hide_root", "disable_adb"],
+      "notes": {
+        "ru": "Для стабильной работы NFC-токенизации необходимо скрыть Root и Zygisk.",
+        "en": "Hide Root and Zygisk for reliable NFC tokenization."
+      }
+    },
+    {
+      "packageName": "ru.tochka.android",
+      "name": {
+        "ru": "Точка Банк",
+        "en": "Tochka Bank"
+      },
+      "category": "ru_bank",
+      "strictness": "high",
+      "recommendedActions": ["hide_root", "disable_adb"],
+      "notes": {
+        "ru": "Проверяет наличие прав суперпользователя и отладку по USB.",
+        "en": "Checks for superuser access and USB debugging."
+      }
+    },
+    {
+      "packageName": "ru.sovcombank.halva.v2",
+      "name": {
+        "ru": "Халва — Совкомбанк",
+        "en": "Halva — Sovcombank"
+      },
+      "category": "ru_bank",
+      "strictness": "high",
+      "recommendedActions": ["hide_root", "disable_adb"],
+      "notes": {
+        "ru": "Требует выключения USB-отладки и корректной настройки DenyList / umount.",
+        "en": "Requires USB debugging off and proper DenyList / umount setup."
+      }
+    },
+    {
+      "packageName": "ru.mts.mbb.ui",
+      "name": {
+        "ru": "МТС Банк",
+        "en": "MTS Bank"
+      },
+      "category": "ru_bank",
+      "strictness": "high",
+      "recommendedActions": ["hide_root", "disable_adb"],
+      "notes": {
+        "ru": "Проверяет наличие Root-менеджеров и состояние отладки по USB.",
+        "en": "Checks installed root managers and USB debugging status."
+      }
+    },
+    {
+      "packageName": "com.google.android.apps.walletnfcrel",
+      "name": {
+        "ru": "Google Кошелёк",
+        "en": "Google Wallet"
+      },
+      "category": "global_pay",
+      "strictness": "critical",
+      "recommendedActions": ["hide_root", "play_integrity"],
+      "notes": {
+        "ru": "Требует как минимум MEETS_DEVICE_INTEGRITY (Play Integrity Fix + при необходимости TrickyStore).",
+        "en": "Requires at least MEETS_DEVICE_INTEGRITY (Play Integrity Fix + TrickyStore if needed)."
+      }
+    },
+    {
+      "packageName": "com.android.vending",
+      "name": {
+        "ru": "Google Play Маркет",
+        "en": "Google Play Store"
+      },
+      "category": "global_pay",
+      "strictness": "critical",
+      "recommendedActions": ["hide_root", "play_integrity"],
+      "notes": {
+        "ru": "Отвечает за проверку лицензии и сертификации Play Protect. Добавьте в DenyList / umount вместе с GMS.",
+        "en": "Handles Play Protect certification and licensing. Add to DenyList / umount together with GMS."
+      }
+    },
+    {
+      "packageName": "com.google.android.gms",
+      "name": {
+        "ru": "Сервисы Google Play (GMS)",
+        "en": "Google Play Services (GMS)"
+      },
+      "category": "global_pay",
+      "strictness": "critical",
+      "recommendedActions": ["hide_root", "play_integrity"],
+      "notes": {
+        "ru": "Критично для Google Wallet и проверки Play Integrity. После скрытия очистите кэш Google Play Services и перезагрузите телефон.",
+        "en": "Critical for Google Wallet and Play Integrity checks. Clear GMS cache and reboot after hiding."
+      }
+    },
+    {
+      "packageName": "com.paypal.android.p2pmobile",
+      "name": {
+        "ru": "PayPal",
+        "en": "PayPal"
+      },
+      "category": "global_bank",
+      "strictness": "high",
+      "recommendedActions": ["hide_root", "play_integrity"],
+      "notes": {
+        "ru": "Использует Play Integrity и проверки на разблокированный загрузчик.",
+        "en": "Uses Play Integrity and unlocked bootloader checks."
+      }
+    },
+    {
+      "packageName": "com.revolut.revolut",
+      "name": {
+        "ru": "Revolut",
+        "en": "Revolut"
+      },
+      "category": "global_bank",
+      "strictness": "critical",
+      "recommendedActions": ["hide_root", "play_integrity"],
+      "notes": {
+        "ru": "Один из самых строгих международных банков: обычно требует MEETS_STRONG_INTEGRITY (валидный Keybox + TrickyStore).",
+        "en": "One of the strictest global banks: typically requires MEETS_STRONG_INTEGRITY (valid keybox + TrickyStore)."
+      }
+    },
+    {
+      "packageName": "com.transferwise.android",
+      "name": {
+        "ru": "Wise",
+        "en": "Wise"
+      },
+      "category": "global_bank",
+      "strictness": "high",
+      "recommendedActions": ["hide_root", "play_integrity"],
+      "notes": {
+        "ru": "Проверяет Play Integrity (DEVICE) и отсутствие следов Root.",
+        "en": "Checks Play Integrity (DEVICE) and absence of Root traces."
+      }
+    },
+    {
+      "packageName": "com.openai.chatgpt",
+      "name": {
+        "ru": "ChatGPT",
+        "en": "ChatGPT"
+      },
+      "category": "global_app",
+      "strictness": "medium",
+      "recommendedActions": ["hide_root", "play_integrity"],
+      "notes": {
+        "ru": "Может ограничивать работу без MEETS_DEVICE_INTEGRITY / Play Integrity.",
+        "en": "May restrict features without MEETS_DEVICE_INTEGRITY / Play Integrity."
+      }
+    }
+  ]
+}

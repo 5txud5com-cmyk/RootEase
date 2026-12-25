@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-26T00:00:00Z",
+  "modules": [
+    {
+      "id": "zygisk_next",
+      "name": "Zygisk Next",
+      "author": "Dr-TSNG (5ec1cff)",
+      "category": "zygisk",
+      "summary": {
+        "ru": "Standalone-реализация Zygisk API для Magisk, KernelSU и APatch. Необходима для работы Zygisk-модулей на KSU/APatch.",
+        "en": "Standalone Zygisk API implementation for Magisk, KernelSU, and APatch. Required to run Zygisk modules on KSU/APatch."
+      },
+      "installTip": {
+        "ru": "Не устанавливайте одновременно с ReZygisk или встроенным Zygisk в Magisk — предварительно отключите встроенный Zygisk!",
+        "en": "Do not run alongside ReZygisk or Magisk built-in Zygisk — disable Magisk's built-in Zygisk first!"
+      },
+      "supportedRoots": ["MAGISK", "KERNELSU", "KERNELSU_NEXT", "APATCH"],
+      "requiresZygisk": false,
+      "providesZygisk": true,
+      "incompatibleWith": ["rezygisk"],
+      "supportedAbis": ["arm64-v8a", "armeabi-v7a", "x86_64", "x86"],
+      "minAndroidSdk": 29,
+      "officialRepoUrl": "https://github.com/Dr-TSNG/ZygiskNext",
+      "releasesApiUrl": "https://api.github.com/repos/Dr-TSNG/ZygiskNext/releases/latest",
+      "recommended": true
+    },
+    {
+      "id": "rezygisk",
+      "name": "ReZygisk",
+      "author": "PerformanC",
+      "category": "zygisk",
+      "summary": {
+        "ru": "Лёгкая open-source реализация Zygisk с упором на минимальные следы в памяти (ptrace). Альтернатива Zygisk Next.",
+        "en": "Lightweight open-source Zygisk implementation focused on minimal memory traces (ptrace). Alternative to Zygisk Next."
+      },
+      "installTip": {
+        "ru": "Конфликтует с Zygisk Next и встроенным Zygisk в Magisk. Оставьте только один Zygisk-провайдер.",
+        "en": "Conflicts with Zygisk Next and Magisk built-in Zygisk. Keep only one Zygisk provider."
+      },
+      "supportedRoots": ["MAGISK", "KERNELSU", "KERNELSU_NEXT", "APATCH"],
+      "requiresZygisk": false,
+      "providesZygisk": true,
+      "incompatibleWith": ["zygisksu", "zygisk-assistant"],
+      "supportedAbis": ["arm64-v8a", "armeabi-v7a", "x86_64", "x86"],
+      "minAndroidSdk": 29,
+      "officialRepoUrl": "https://github.com/PerformanC/ReZygisk",
+      "releasesApiUrl": "https://api.github.com/repos/PerformanC/ReZygisk/releases/latest",
+      "recommended": true
+    },
+    {
+      "id": "play_integrity_fix",
+      "name": "Play Integrity Fix (PIF)",
+      "author": "osm0sis / chiteroman",
+      "category": "integrity",
+      "summary": {
+        "ru": "Исправляет проверку Play Integrity (MEETS_DEVICE_INTEGRITY) и Google Play certification на устройствах с разблокированным загрузчиком.",
+        "en": "Fixes Play Integrity (MEETS_DEVICE_INTEGRITY) and Google Play certification on unlocked bootloader devices."
+      },
+      "installTip": {
+        "ru": "Требует активный Zygisk (встроенный, Zygisk Next или ReZygisk). Для MEETS_STRONG_INTEGRITY дополнительно нужен TrickyStore.",
+        "en": "Requires active Zygisk (built-in, Zygisk Next, or ReZygisk). For MEETS_STRONG_INTEGRITY, TrickyStore is also required."
+      },
+      "supportedRoots": ["MAGISK", "KERNELSU", "KERNELSU_NEXT", "APATCH"],
+      "requiresZygisk": true,
+      "providesZygisk": false,
+      "incompatibleWith": [],
+      "supportedAbis": ["arm64-v8a", "armeabi-v7a", "x86_64", "x86"],
+      "minAndroidSdk": 29,
+      "officialRepoUrl": "https://github.com/osm0sis/PlayIntegrityFork",
+      "releasesApiUrl": "https://api.github.com/repos/osm0sis/PlayIntegrityFork/releases/latest",
+      "recommended": true
+    },
+    {
+      "id": "shamiko",
+      "name": "Shamiko",
+      "author": "LSPosed Developers",
+      "category": "hiding",
+      "summary": {
+        "ru": "Модуль скрытия Root и Zygisk-инъекций для приложений из списка исключений. Незаменим для большинства банков.",
+        "en": "Hides Root and Zygisk injections from targeted apps in the exclusion list. Essential for most banking apps."
+      },
+      "installTip": {
+        "ru": "На Magisk: включите DenyList, добавьте банки, но ВЫКЛЮЧИТЕ переключатель «Принудительный DenyList» (Enforce DenyList).",
+        "en": "On Magisk: enable DenyList, add target banks, but TURN OFF 'Enforce DenyList' toggle so Shamiko works properly."
+      },
+      "supportedRoots": ["MAGISK", "KERNELSU", "KERNELSU_NEXT", "APATCH"],
+      "requiresZygisk": true,
+      "providesZygisk": false,
+      "incompatibleWith": ["zygisk-assistant", "nohello"],
+      "supportedAbis": ["arm64-v8a", "armeabi-v7a", "x86_64", "x86"],
+      "minAndroidSdk": 29,
+      "officialRepoUrl": "https://github.com/LSPosed/LSPosed.github.io/releases",
+      "releasesApiUrl": null,
+      "recommended": true
+    },
+    {
+      "id": "tricky_store",
+      "name": "TrickyStore",
+      "author": "5ec1cff",
+      "category": "integrity",
+      "summary": {
+        "ru": "Подменяет цепочку аппаратной аттестации ключей Android Keystore для прохождения MEETS_STRONG_INTEGRITY.",
+        "en": "Modifies Android Keystore hardware key attestation certificate chain to help pass MEETS_STRONG_INTEGRITY."
+      },
+      "installTip": {
+        "ru": "Работает совместно с Play Integrity Fix и валидным keybox.xml. После установки настройте список пакетов в /data/adb/tricky_store/target.txt.",
+        "en": "Works alongside Play Integrity Fix and a valid keybox.xml. Configure target packages in /data/adb/tricky_store/target.txt after flashing."
+      },
+      "supportedRoots": ["MAGISK", "KERNELSU", "KERNELSU_NEXT", "APATCH"],
+      "requiresZygisk": false,
+      "providesZygisk": false,
+      "incompatibleWith": [],
+      "supportedAbis": ["arm64-v8a", "armeabi-v7a", "x86_64"],
+      "minAndroidSdk": 29,
+      "officialRepoUrl": "https://github.com/beakthoven/TrickyStore",
+      "releasesApiUrl": null,
+      "recommended": false
+    },
+    {
+      "id": "zygisk_assistant",
+      "name": "Zygisk Assistant",
+      "author": "snake-4",
+      "category": "hiding",
+      "summary": {
+        "ru": "Открытый модуль скрытия точек монтирования Root (альтернатива Shamiko с открытым исходным кодом).",
+        "en": "Open-source Root mount-hiding module (transparent alternative to Shamiko)."
+      },
+      "installTip": {
+        "ru": "Не используйте одновременно с Shamiko — выберите один из двух модулей скрытия.",
+        "en": "Do not run together with Shamiko — pick one of the two hiding modules."
+      },
+      "supportedRoots": ["MAGISK", "KERNELSU", "KERNELSU_NEXT", "APATCH"],
+      "requiresZygisk": true,
+      "providesZygisk": false,
+      "incompatibleWith": ["zygisk_shamiko", "shamiko"],
+      "supportedAbis": ["arm64-v8a", "armeabi-v7a", "x86_64", "x86"],
+      "minAndroidSdk": 29,
+      "officialRepoUrl": "https://github.com/snake-4/Zygisk-Assistant",
+      "releasesApiUrl": "https://api.github.com/repos/snake-4/Zygisk-Assistant/releases/latest",
+      "recommended": false
+    },
+    {
+      "id": "lsposed_jingmatrix",
+      "name": "LSPosed (JingMatrix Fork)",
+      "author": "JingMatrix",
+      "category": "framework",
+      "summary": {
+        "ru": "Поддерживаемый open-source форк Xposed-фреймворка LSPosed на базе Zygisk для Android 10–16.",
+        "en": "Maintained open-source fork of the LSPosed Xposed Framework built on Zygisk for Android 10–16."
+      },
+      "installTip": {
+        "ru": "После установки обязательно создайте ярлык менеджера и скройте пакет org.lsposed.manager от банков!",
+        "en": "After flashing, create the manager shortcut and hide package org.lsposed.manager from banking apps!"
+      },
+      "supportedRoots": ["MAGISK", "KERNELSU", "KERNELSU_NEXT", "APATCH"],
+      "requiresZygisk": true,
+      "providesZygisk": false,
+      "incompatibleWith": ["zygisk_lsposed", "riru_lsposed"],
+      "supportedAbis": ["arm64-v8a", "armeabi-v7a", "x86_64", "x86"],
+      "minAndroidSdk": 29,
+      "officialRepoUrl": "https://github.com/JingMatrix/LSPosed",
+      "releasesApiUrl": "https://api.github.com/repos/JingMatrix/LSPosed/releases/latest",
+      "recommended": false
+    },
+    {
+      "id": "hma_oss",
+      "name": "Hide My Applist (HMA-OSS)",
+      "author": "frknkrc44",
+      "category": "hiding",
+      "summary": {
+        "ru": "Модуль для LSPosed, скрывающий список установленных приложений (Magisk, KSU, APatch, RootEase, LSPosed) от банков.",
+        "en": "LSPosed module that hides installed app lists (Magisk, KSU, APatch, RootEase, LSPosed) from banking apps."
+      },
+      "installTip": {
+        "ru": "Требует установленного и активного LSPosed. Обязательно настройте шаблон скрытия для всех банковских приложений.",
+        "en": "Requires active LSPosed framework. Configure a hiding template for all banking apps."
+      },
+      "supportedRoots": ["MAGISK", "KERNELSU", "KERNELSU_NEXT", "APATCH"],
+      "requiresZygisk": false,
+      "providesZygisk": false,
+      "incompatibleWith": [],
+      "supportedAbis": ["arm64-v8a", "armeabi-v7a", "x86_64", "x86"],
+      "minAndroidSdk": 29,
+      "officialRepoUrl": "https://github.com/frknkrc44/HMA-OSS",
+      "releasesApiUrl": "https://api.github.com/repos/frknkrc44/HMA-OSS/releases/latest",
+      "recommended": false
+    }
+  ]
+}

@@ -1,0 +1,185 @@
+package io.rootease.ui.navigation
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.PowerSettingsNew
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import io.rootease.R
+import io.rootease.di.AppContainer
+import io.rootease.ui.banks.BanksScreen
+import io.rootease.ui.components.RebootMenuSheet
+import io.rootease.ui.diagnostics.DiagnosticsScreen
+import io.rootease.ui.plugins.PluginsScreen
+import io.rootease.ui.tools.ToolsScreen
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun RootEaseNavHost(
+    container: AppContainer,
+    isRussian: Boolean,
+    onToggleLanguage: () -> Unit
+) {
+    val navController = rememberNavController()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route ?: RootEaseDestination.DIAGNOSTICS.route
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+
+    var showRebootSheet by remember { mutableStateOf(false) }
+
+    val isSamsung = container.diagnostics.value?.device?.isSamsung == true
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(text = stringResource(R.string.app_name))
+                },
+                navigationIcon = {
+                    Icon(
+                        imageVector = Icons.Outlined.Shield,
+                        contentDescription = null,
+                        modifier = Modifier.padding(start = 16.dp, end = 8.dp)
+                    )
+                },
+                actions = {
+                    IconButton(onClick = onToggleLanguage) {
+                        Icon(
+                            imageVector = Icons.Outlined.Translate,
+                            contentDescription = stringResource(R.string.action_switch_language)
+                        )
+                    }
+                    IconButton(
+                        onClick = {
+                            scope.launch {
+                                container.refreshDiagnostics()
+                                snackbarHostState.showSnackbar(
+                                    if (isRussian) "Диагностика обновлена" else "Diagnostics refreshed"
+                                )
+                            }
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Refresh,
+                            contentDescription = stringResource(R.string.action_refresh)
+                        )
+                    }
+                    IconButton(onClick = { showRebootSheet = true }) {
+                        Icon(
+                            imageVector = Icons.Outlined.PowerSettingsNew,
+                            contentDescription = stringResource(R.string.action_reboot_menu)
+                        )
+                    }
+                }
+            )
+        },
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        bottomBar = {
+            NavigationBar {
+                RootEaseDestination.entries.forEach { destination ->
+                    NavigationBarItem(
+                        selected = currentRoute == destination.route,
+                        onClick = {
+                            navController.navigate(destination.route) {
+                                popUpTo(RootEaseDestination.DIAGNOSTICS.route) {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        },
+                        icon = {
+                            Icon(
+                                imageVector = destination.icon,
+                                contentDescription = stringResource(destination.labelRes)
+                            )
+                        },
+                        label = { Text(stringResource(destination.labelRes)) }
+                    )
+                }
+            }
+        }
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = RootEaseDestination.DIAGNOSTICS.route,
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            composable(RootEaseDestination.DIAGNOSTICS.route) {
+                DiagnosticsScreen(
+                    container = container,
+                    isRussian = isRussian,
+                    onMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } }
+                )
+            }
+            composable(RootEaseDestination.BANKS.route) {
+                BanksScreen(
+                    container = container,
+                    isRussian = isRussian,
+                    onMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } }
+                )
+            }
+            composable(RootEaseDestination.PLUGINS.route) {
+                PluginsScreen(
+                    container = container,
+                    isRussian = isRussian,
+                    onMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } }
+                )
+            }
+            composable(RootEaseDestination.TOOLS.route) {
+                ToolsScreen(
+                    container = container,
+                    isRussian = isRussian,
+                    onMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } }
+                )
+            }
+        }
+    }
+
+    if (showRebootSheet) {
+        RebootMenuSheet(
+            isSamsungDevice = isSamsung,
+            isRussian = isRussian,
+            onDismiss = { showRebootSheet = false },
+            onExecuteReboot = { target ->
+                scope.launch {
+                    val res = container.currentStrategy().reboot(target)
+                    if (!res.isSuccess) {
+                        snackbarHostState.showSnackbar(
+                            if (isRussian) {
+                                "Не удалось выполнить перезагрузку (проверьте Root)"
+                            } else {
+                                "Reboot command failed (verify Root access)"
+                            }
+                        )
+                    }
+                }
+            }
+        )
+    }
+}

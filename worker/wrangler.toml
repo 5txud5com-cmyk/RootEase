@@ -1,0 +1,15 @@
+name = "rootease-integrity-worker"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Разрешённый Origin / идентификатор клиента (опционально)
+ALLOWED_PACKAGE = "io.rootease"
+# Google Cloud Project Number (публичный номер проекта, привязанный к Play Integrity API)
+# GOOGLE_CLOUD_PROJECT_NUMBER задаётся через секрет или vars
+
+# Секреты устанавливаются через Wrangler CLI (НИКОГДА не коммитьте их в git!):
+# wrangler secret put GOOGLE_CLOUD_PROJECT_NUMBER
+# wrangler secret put GOOGLE_SA_CLIENT_EMAIL
+# wrangler secret put GOOGLE_SA_PRIVATE_KEY
+# wrangler secret put WORKER_API_KEY   (опционально, для базовой защиты от ботов)

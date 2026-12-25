@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rootease.app/schemas/banks.schema.json",
+  "title": "RootEase Banks Catalog",
+  "type": "object",
+  "required": ["schemaVersion", "updatedAt", "apps"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "minimum": 1 },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "apps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["packageName", "name", "category", "strictness", "recommendedActions", "notes"],
+        "properties": {
+          "packageName": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z0-9_]+)+$"
+          },
+          "name": {
+            "type": "object",
+            "required": ["ru", "en"],
+            "properties": {
+              "ru": { "type": "string", "minLength": 1 },
+              "en": { "type": "string", "minLength": 1 }
+            }
+          },
+          "category": {
+            "type": "string",
+            "enum": ["ru_bank", "ru_fintech", "global_bank", "global_pay", "global_app"]
+          },
+          "strictness": {
+            "type": "string",
+            "enum": ["critical", "high", "medium"]
+          },
+          "recommendedActions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["hide_root", "disable_adb", "clear_cache", "play_integrity"]
+            }
+          },
+          "notes": {
+            "type": "object",
+            "required": ["ru", "en"],
+            "properties": {
+              "ru": { "type": "string", "minLength": 1 },
+              "en": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,48 @@
+name: Validate Cloud Data (banks.json & plugins.json)
+
+on:
+  pull_request:
+    paths:
+      - "cloud-data/**"
+  push:
+    branches: [main]
+    paths:
+      - "cloud-data/**"
+
+jobs:
+  validate-json:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate JSON syntax, uniqueness & URL rules
+        run: |
+          python3 - <<'EOF'
+          import json, sys
+          from pathlib import Path
+
+          banks = json.loads(Path("cloud-data/banks.json").read_text(encoding="utf-8"))
+          plugins = json.loads(Path("cloud-data/plugins.json").read_text(encoding="utf-8"))
+
+          # Validate banks
+          pkgs = [a["packageName"] for a in banks["apps"]]
+          if len(pkgs) != len(set(pkgs)):
+              sys.exit("Duplicate packageName detected in banks.json")
+          for app in banks["apps"]:
+              for lang in ("ru", "en"):
+                  assert app["name"].get(lang), f"Missing {lang} name for {app['packageName']}"
+                  assert app["notes"].get(lang), f"Missing {lang} notes for {app['packageName']}"
+
+          # Validate plugins
+          ids = [m["id"] for m in plugins["modules"]]
+          if len(ids) != len(set(ids)):
+              sys.exit("Duplicate module id detected in plugins.json")
+          for mod in plugins["modules"]:
+              assert mod["officialRepoUrl"].startswith("https://"), f"Non-HTTPS URL in {mod['id']}"
+              for lang in ("ru", "en"):
+                  assert mod["summary"].get(lang), f"Missing {lang} summary for {mod['id']}"
+                  assert mod["installTip"].get(lang), f"Missing {lang} installTip for {mod['id']}"
+
+          print(f"Validated {len(banks['apps'])} bank entries and {len(plugins['modules'])} plugin entries.")
+          EOF
