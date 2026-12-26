@@ -17,15 +17,12 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.BufferedInputStream
 import java.io.File
-import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
 import java.util.Collections
 import java.util.Locale
 import java.util.concurrent.TimeUnit
-import java.util.zip.ZipFile
 import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 import kotlin.coroutines.resumeWithException
 
 /**
@@ -285,63 +282,96 @@ class PluginInstallManager(
      * Проверяет .zip архив на Zip Slip (наличие `../` или абсолютных путей)
      * и наличие корректного файла `module.prop` в корне архива.
      */
-    fun verifyZipArchive(zipFile: File, isRussian: Boolean): String {
+    private suspend fun verifyZipArchive(zipFile: File, isRussian: Boolean): String {
+        fun fail(ru: String, en: String): Nothing =
+            error(if (isRussian) ru else en)
+
         if (!zipFile.exists() || zipFile.length() == 0L) {
-            error(if (isRussian) "Временный архив пуст или не существует." else "Staged archive is empty or missing.")
+            fail("Временный архив пуст или не существует.", "Staged archive is empty or missing.")
         }
 
-        val canonicalTargetDir = File(zipFile.parentFile ?: context.cacheDir, "verify_root").canonicalPath
-        var modulePropContent: String? = null
+        fun quote(value: String): String =
+            "'" + value.replace("'", "'\\''") + "'"
 
-        ZipFile(zipFile).use { zf ->
-            val entries = zf.entries()
-            while (entries.hasMoreElements()) {
-                val entry = entries.nextElement()
-                val name = entry.name
+        val archive = quote(zipFile.absolutePath)
+        val tools = listOf(
+            "unzip",
+            "/data/adb/ksu/bin/busybox",
+            "/data/adb/magisk/busybox"
+        )
 
-                // Защита от Zip Slip: запрещаем `..`, обратные слеши и ведущий `/`
-                if (name.contains("..") || name.contains("\\") || name.startsWith("/")) {
-                    error(
-                        if (isRussian) "Защита Zip Slip: обнаружен опасный путь в архиве: $name"
-                        else "Zip Slip protection: unsafe entry path detected: $name"
-                    )
+        var entries: List<String>? = null
+        var selectedTool: String? = null
+
+        for (tool in tools) {
+            val prefix = tool
+            val test = shell.exec("$prefix -t $archive")
+            if (!test.isSuccess) continue
+
+            val listed = shell.exec("$prefix -Z1 $archive")
+            if (listed.isSuccess && listed.out.isNotEmpty()) {
+                entries = listed.out
+                selectedTool = prefix
+                break
+            }
+
+            val longList = shell.exec("$prefix -l $archive")
+            if (longList.isSuccess) {
+                val rowPattern = Regex("^\\s*\\d+\\s+\\S+\\s+\\S+\\s+(.+?)\\s*$")
+                val names = longList.out.mapNotNull { line ->
+                    rowPattern.find(line)?.groupValues?.get(1)
                 }
-                val resolvedPath = File(canonicalTargetDir, name).canonicalPath
-                if (!resolvedPath.startsWith(canonicalTargetDir + File.separator) && resolvedPath != canonicalTargetDir) {
-                    error(
-                        if (isRussian) "Защита Zip Slip: путь выходит за пределы архива: $name"
-                        else "Zip Slip protection: path escapes target directory: $name"
-                    )
-                }
-
-                if (name == "module.prop" && !entry.isDirectory) {
-                    modulePropContent = zf.getInputStream(entry).bufferedReader().use { it.readText() }
+                if (names.isNotEmpty()) {
+                    entries = names
+                    selectedTool = prefix
+                    break
                 }
             }
         }
 
-        val propText = modulePropContent?.takeIf { it.isNotBlank() }
-            ?: error(
-                if (isRussian) "В корне архива отсутствует обязательный файл module.prop."
-                else "Mandatory module.prop file is missing at the root of the archive."
-            )
+        val archiveEntries = entries
+            ?: fail("Не удалось проверить ZIP: unzip/BusyBox недоступен или архив повреждён.",
+                "Could not verify ZIP: unzip/BusyBox unavailable or archive is invalid.")
+        val unzipCommand = selectedTool
+            ?: fail("Не удалось выбрать программу проверки ZIP.", "Could not select a ZIP validation tool.")
 
-        val props = parseModuleProp(propText)
+        for (name in archiveEntries) {
+            val unsafe = name.startsWith("/") ||
+                name.startsWith("\\") ||
+                name.contains('\\') ||
+                name.contains('\u0000') ||
+                Regex("^[A-Za-z]:").containsMatchIn(name) ||
+                name.split('/').any { it == ".." || it == "." }
+
+            if (unsafe) {
+                fail("Защита Zip Slip: опасный путь в архиве: $name",
+                    "Zip Slip protection: unsafe archive path: $name")
+            }
+        }
+
+        if (archiveEntries.count { it == "module.prop" } != 1) {
+            fail("В корне архива должен находиться ровно один module.prop.",
+                "Archive must contain exactly one root-level module.prop.")
+        }
+
+        val propResult = shell.exec("$unzipCommand -p $archive module.prop")
+        if (!propResult.isSuccess || propResult.outputText.isBlank()) {
+            fail("Не удалось прочитать module.prop из архива.",
+                "Could not read module.prop from archive.")
+        }
+
+        val props = parseModuleProp(propResult.outputText)
         val id = props["id"]?.takeIf { it.isNotBlank() }
-            ?: error(
-                if (isRussian) "В module.prop не указано поле id."
-                else "module.prop is missing the required 'id' property."
-            )
+            ?: fail("В module.prop не указано поле id.",
+                "module.prop is missing the required 'id' property.")
 
         if (!SAFE_MODULE_ID_REGEX.matches(id)) {
-            error(
-                if (isRussian) "Некорректный id модуля в module.prop: $id"
-                else "Invalid module id in module.prop: $id"
-            )
+            fail("Некорректный id модуля в module.prop: $id",
+                "Invalid module id in module.prop: $id")
         }
+
         return id
     }
-
     private fun buildInstallCommand(
         rootManager: RootManagerType,
         zipPath: String,

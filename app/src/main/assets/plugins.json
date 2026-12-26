@@ -8,67 +8,31 @@
       "author": "Dr-TSNG (5ec1cff)",
       "category": "zygisk",
       "summary": {
-        "ru": "Standalone-реализация Zygisk API для Magisk, KernelSU и APatch. Необходима для работы Zygisk-модулей на KSU/APatch.",
-        "en": "Standalone Zygisk API implementation for Magisk, KernelSU, and APatch. Required to run Zygisk modules on KSU/APatch."
+        "ru": "Самостоятельная реализация Zygisk API для Magisk, KernelSU и APatch. Предоставляет среду Zygisk для совместимых модулей.",
+        "en": "Standalone implementation of the Zygisk API for Magisk, KernelSU, and APatch. Provides the Zygisk environment for compatible modules."
       },
       "installTip": {
-        "ru": "Не устанавливайте одновременно с ReZygisk или встроенным Zygisk в Magisk — предварительно отключите встроенный Zygisk!",
-        "en": "Do not run alongside ReZygisk or Magisk built-in Zygisk — disable Magisk's built-in Zygisk first!"
+        "ru": "Используйте только один провайдер Zygisk. Перед установкой отключите встроенный Zygisk Magisk и удалите другие Zygisk-провайдеры.",
+        "en": "Use only one Zygisk provider. Disable Magisk's built-in Zygisk and remove other Zygisk providers before installation."
       },
-      "supportedRoots": ["MAGISK", "KERNELSU", "KERNELSU_NEXT", "APATCH"],
+      "supportedRoots": [
+        "MAGISK",
+        "KERNELSU",
+        "KERNELSU_NEXT",
+        "APATCH"
+      ],
       "requiresZygisk": false,
       "providesZygisk": true,
-      "incompatibleWith": ["rezygisk"],
-      "supportedAbis": ["arm64-v8a", "armeabi-v7a", "x86_64", "x86"],
+      "incompatibleWith": [],
+      "supportedAbis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64",
+        "x86"
+      ],
       "minAndroidSdk": 29,
       "officialRepoUrl": "https://github.com/Dr-TSNG/ZygiskNext",
       "releasesApiUrl": "https://api.github.com/repos/Dr-TSNG/ZygiskNext/releases/latest",
-      "recommended": true
-    },
-    {
-      "id": "rezygisk",
-      "name": "ReZygisk",
-      "author": "PerformanC",
-      "category": "zygisk",
-      "summary": {
-        "ru": "Лёгкая open-source реализация Zygisk с упором на минимальные следы в памяти (ptrace). Альтернатива Zygisk Next.",
-        "en": "Lightweight open-source Zygisk implementation focused on minimal memory traces (ptrace). Alternative to Zygisk Next."
-      },
-      "installTip": {
-        "ru": "Конфликтует с Zygisk Next и встроенным Zygisk в Magisk. Оставьте только один Zygisk-провайдер.",
-        "en": "Conflicts with Zygisk Next and Magisk built-in Zygisk. Keep only one Zygisk provider."
-      },
-      "supportedRoots": ["MAGISK", "KERNELSU", "KERNELSU_NEXT", "APATCH"],
-      "requiresZygisk": false,
-      "providesZygisk": true,
-      "incompatibleWith": ["zygisksu", "zygisk-assistant"],
-      "supportedAbis": ["arm64-v8a", "armeabi-v7a", "x86_64", "x86"],
-      "minAndroidSdk": 29,
-      "officialRepoUrl": "https://github.com/PerformanC/ReZygisk",
-      "releasesApiUrl": "https://api.github.com/repos/PerformanC/ReZygisk/releases/latest",
-      "recommended": true
-    },
-    {
-      "id": "play_integrity_fix",
-      "name": "Play Integrity Fix (PIF)",
-      "author": "osm0sis / chiteroman",
-      "category": "integrity",
-      "summary": {
-        "ru": "Исправляет проверку Play Integrity (MEETS_DEVICE_INTEGRITY) и Google Play certification на устройствах с разблокированным загрузчиком.",
-        "en": "Fixes Play Integrity (MEETS_DEVICE_INTEGRITY) and Google Play certification on unlocked bootloader devices."
-      },
-      "installTip": {
-        "ru": "Требует активный Zygisk (встроенный, Zygisk Next или ReZygisk). Для MEETS_STRONG_INTEGRITY дополнительно нужен TrickyStore.",
-        "en": "Requires active Zygisk (built-in, Zygisk Next, or ReZygisk). For MEETS_STRONG_INTEGRITY, TrickyStore is also required."
-      },
-      "supportedRoots": ["MAGISK", "KERNELSU", "KERNELSU_NEXT", "APATCH"],
-      "requiresZygisk": true,
-      "providesZygisk": false,
-      "incompatibleWith": [],
-      "supportedAbis": ["arm64-v8a", "armeabi-v7a", "x86_64", "x86"],
-      "minAndroidSdk": 29,
-      "officialRepoUrl": "https://github.com/osm0sis/PlayIntegrityFork",
-      "releasesApiUrl": "https://api.github.com/repos/osm0sis/PlayIntegrityFork/releases/latest",
       "recommended": true
     },
     {
@@ -77,21 +41,61 @@
       "author": "LSPosed Developers",
       "category": "hiding",
       "summary": {
-        "ru": "Модуль скрытия Root и Zygisk-инъекций для приложений из списка исключений. Незаменим для большинства банков.",
-        "en": "Hides Root and Zygisk injections from targeted apps in the exclusion list. Essential for most banking apps."
+        "ru": "Дополнительный модуль для управления видимостью root-среды и Zygisk-инъекций в поддерживаемых конфигурациях.",
+        "en": "An additional module for managing the visibility of the root environment and Zygisk injections in supported configurations."
       },
       "installTip": {
-        "ru": "На Magisk: включите DenyList, добавьте банки, но ВЫКЛЮЧИТЕ переключатель «Принудительный DenyList» (Enforce DenyList).",
-        "en": "On Magisk: enable DenyList, add target banks, but TURN OFF 'Enforce DenyList' toggle so Shamiko works properly."
+        "ru": "Требует совместимую конфигурацию Magisk и Zygisk. Совместимость зависит от версии root-менеджера и модуля; не гарантирует работу сторонних приложений.",
+        "en": "Requires a compatible Magisk and Zygisk configuration. Compatibility depends on root-manager and module versions; it does not guarantee third-party app behavior."
       },
-      "supportedRoots": ["MAGISK", "KERNELSU", "KERNELSU_NEXT", "APATCH"],
+      "supportedRoots": [
+        "MAGISK"
+      ],
       "requiresZygisk": true,
       "providesZygisk": false,
-      "incompatibleWith": ["zygisk-assistant", "nohello"],
-      "supportedAbis": ["arm64-v8a", "armeabi-v7a", "x86_64", "x86"],
+      "incompatibleWith": [],
+      "supportedAbis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64",
+        "x86"
+      ],
       "minAndroidSdk": 29,
       "officialRepoUrl": "https://github.com/LSPosed/LSPosed.github.io/releases",
       "releasesApiUrl": null,
+      "recommended": true
+    },
+    {
+      "id": "play_integrity_fix",
+      "name": "Play Integrity Fix (PIF)",
+      "author": "osm0sis / chiteroman",
+      "category": "integrity",
+      "summary": {
+        "ru": "Модуль, связанный с совместимостью устройства с проверками Google Play Integrity. Результат зависит от прошивки, устройства и актуальной версии сервиса.",
+        "en": "A module related to device compatibility with Google Play Integrity checks. Results depend on the firmware, device, and current service version."
+      },
+      "installTip": {
+        "ru": "Требует активный совместимый Zygisk-провайдер. Установка не гарантирует прохождение проверок Play Integrity или сертификацию Google Play.",
+        "en": "Requires an active compatible Zygisk provider. Installation does not guarantee Play Integrity results or Google Play certification."
+      },
+      "supportedRoots": [
+        "MAGISK",
+        "KERNELSU",
+        "KERNELSU_NEXT",
+        "APATCH"
+      ],
+      "requiresZygisk": true,
+      "providesZygisk": false,
+      "incompatibleWith": [],
+      "supportedAbis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64",
+        "x86"
+      ],
+      "minAndroidSdk": 29,
+      "officialRepoUrl": "https://github.com/osm0sis/PlayIntegrityFork",
+      "releasesApiUrl": "https://api.github.com/repos/osm0sis/PlayIntegrityFork/releases/latest",
       "recommended": true
     },
     {
@@ -100,90 +104,128 @@
       "author": "5ec1cff",
       "category": "integrity",
       "summary": {
-        "ru": "Подменяет цепочку аппаратной аттестации ключей Android Keystore для прохождения MEETS_STRONG_INTEGRITY.",
-        "en": "Modifies Android Keystore hardware key attestation certificate chain to help pass MEETS_STRONG_INTEGRITY."
+        "ru": "Модуль, связанный с обработкой Android Keystore key attestation. Совместимость и результат зависят от устройства и конфигурации.",
+        "en": "A module related to Android Keystore key attestation handling. Compatibility and results depend on the device and configuration."
       },
       "installTip": {
-        "ru": "Работает совместно с Play Integrity Fix и валидным keybox.xml. После установки настройте список пакетов в /data/adb/tricky_store/target.txt.",
-        "en": "Works alongside Play Integrity Fix and a valid keybox.xml. Configure target packages in /data/adb/tricky_store/target.txt after flashing."
+        "ru": "Перед установкой проверьте требования и документацию проекта для вашей версии Android и root-менеджера. Не гарантирует определённый результат аттестации.",
+        "en": "Check the project's requirements and documentation for your Android and root-manager versions before installing. It does not guarantee a particular attestation result."
       },
-      "supportedRoots": ["MAGISK", "KERNELSU", "KERNELSU_NEXT", "APATCH"],
+      "supportedRoots": [
+        "MAGISK",
+        "KERNELSU",
+        "KERNELSU_NEXT",
+        "APATCH"
+      ],
       "requiresZygisk": false,
       "providesZygisk": false,
       "incompatibleWith": [],
-      "supportedAbis": ["arm64-v8a", "armeabi-v7a", "x86_64"],
+      "supportedAbis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
       "minAndroidSdk": 29,
       "officialRepoUrl": "https://github.com/beakthoven/TrickyStore",
       "releasesApiUrl": null,
       "recommended": false
     },
     {
-      "id": "zygisk_assistant",
-      "name": "Zygisk Assistant",
-      "author": "snake-4",
-      "category": "hiding",
-      "summary": {
-        "ru": "Открытый модуль скрытия точек монтирования Root (альтернатива Shamiko с открытым исходным кодом).",
-        "en": "Open-source Root mount-hiding module (transparent alternative to Shamiko)."
-      },
-      "installTip": {
-        "ru": "Не используйте одновременно с Shamiko — выберите один из двух модулей скрытия.",
-        "en": "Do not run together with Shamiko — pick one of the two hiding modules."
-      },
-      "supportedRoots": ["MAGISK", "KERNELSU", "KERNELSU_NEXT", "APATCH"],
-      "requiresZygisk": true,
-      "providesZygisk": false,
-      "incompatibleWith": ["zygisk_shamiko", "shamiko"],
-      "supportedAbis": ["arm64-v8a", "armeabi-v7a", "x86_64", "x86"],
-      "minAndroidSdk": 29,
-      "officialRepoUrl": "https://github.com/snake-4/Zygisk-Assistant",
-      "releasesApiUrl": "https://api.github.com/repos/snake-4/Zygisk-Assistant/releases/latest",
-      "recommended": false
-    },
-    {
       "id": "lsposed_jingmatrix",
-      "name": "LSPosed (JingMatrix Fork)",
+      "name": "LSPosed Framework",
       "author": "JingMatrix",
       "category": "framework",
       "summary": {
-        "ru": "Поддерживаемый open-source форк Xposed-фреймворка LSPosed на базе Zygisk для Android 10–16.",
-        "en": "Maintained open-source fork of the LSPosed Xposed Framework built on Zygisk for Android 10–16."
+        "ru": "Фреймворк Xposed для запуска совместимых модулей на основе Zygisk. Это форк LSPosed от JingMatrix.",
+        "en": "An Xposed framework for running compatible modules based on Zygisk. This is the JingMatrix fork of LSPosed."
       },
       "installTip": {
-        "ru": "После установки обязательно создайте ярлык менеджера и скройте пакет org.lsposed.manager от банков!",
-        "en": "After flashing, create the manager shortcut and hide package org.lsposed.manager from banking apps!"
+        "ru": "Требует активный совместимый Zygisk-провайдер. Перед установкой проверьте поддержку вашей версии Android и root-менеджера.",
+        "en": "Requires an active compatible Zygisk provider. Check support for your Android and root-manager versions before installing."
       },
-      "supportedRoots": ["MAGISK", "KERNELSU", "KERNELSU_NEXT", "APATCH"],
+      "supportedRoots": [
+        "MAGISK",
+        "KERNELSU",
+        "KERNELSU_NEXT",
+        "APATCH"
+      ],
       "requiresZygisk": true,
       "providesZygisk": false,
-      "incompatibleWith": ["zygisk_lsposed", "riru_lsposed"],
-      "supportedAbis": ["arm64-v8a", "armeabi-v7a", "x86_64", "x86"],
+      "incompatibleWith": [
+        "zygisk_lsposed",
+        "riru_lsposed"
+      ],
+      "supportedAbis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64",
+        "x86"
+      ],
       "minAndroidSdk": 29,
       "officialRepoUrl": "https://github.com/JingMatrix/LSPosed",
       "releasesApiUrl": "https://api.github.com/repos/JingMatrix/LSPosed/releases/latest",
       "recommended": false
     },
     {
-      "id": "hma_oss",
-      "name": "Hide My Applist (HMA-OSS)",
-      "author": "frknkrc44",
-      "category": "hiding",
+      "id": "systemless_hosts",
+      "name": "Systemless Hosts (AdBlock)",
+      "author": "gloeyisk",
+      "category": "network",
       "summary": {
-        "ru": "Модуль для LSPosed, скрывающий список установленных приложений (Magisk, KSU, APatch, RootEase, LSPosed) от банков.",
-        "en": "LSPosed module that hides installed app lists (Magisk, KSU, APatch, RootEase, LSPosed) from banking apps."
+        "ru": "Системless-модуль hosts для блокировки доменов из выбранных списков. Не содержит отдельного пользовательского интерфейса.",
+        "en": "A systemless hosts module for blocking domains from selected lists. It does not include a separate user interface."
       },
       "installTip": {
-        "ru": "Требует установленного и активного LSPosed. Обязательно настройте шаблон скрытия для всех банковских приложений.",
-        "en": "Requires active LSPosed framework. Configure a hiding template for all banking apps."
+        "ru": "После установки перезагрузите устройство. При использовании другого приложения для управления hosts проверьте, чтобы оно не конфликтовало с модулем.",
+        "en": "Reboot after installation. If you use another hosts-management app, check that it does not conflict with this module."
       },
-      "supportedRoots": ["MAGISK", "KERNELSU", "KERNELSU_NEXT", "APATCH"],
+      "supportedRoots": [
+        "MAGISK",
+        "KERNELSU",
+        "APATCH"
+      ],
       "requiresZygisk": false,
       "providesZygisk": false,
       "incompatibleWith": [],
-      "supportedAbis": ["arm64-v8a", "armeabi-v7a", "x86_64", "x86"],
+      "supportedAbis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64",
+        "x86"
+      ],
       "minAndroidSdk": 29,
-      "officialRepoUrl": "https://github.com/frknkrc44/HMA-OSS",
-      "releasesApiUrl": "https://api.github.com/repos/frknkrc44/HMA-OSS/releases/latest",
+      "officialRepoUrl": "https://github.com/gloeyisk/systemless-hosts",
+      "releasesApiUrl": "https://api.github.com/repos/gloeyisk/systemless-hosts/releases/latest",
+      "recommended": true
+    },
+    {
+      "id": "cloudflare_dns",
+      "name": "Cloudflare DNS (1.1.1.1)",
+      "author": "Rom",
+      "category": "network",
+      "summary": {
+        "ru": "Системless-модуль Cloudflare DNS, использующий DNS-серверы 1.1.1.1 и 1.0.0.1. Может влиять на разрешение доменных имён и сетевую доступность.",
+        "en": "A systemless Cloudflare DNS module using the 1.1.1.1 and 1.0.0.1 DNS servers. It may affect domain resolution and network availability."
+      },
+      "installTip": {
+        "ru": "Проверьте совместимость с вашим root-менеджером и настройками частного DNS. Если сеть перестанет работать, отключите модуль в root-менеджере и перезагрузите устройство.",
+        "en": "Check compatibility with your root manager and Private DNS settings. If network access stops working, disable the module in your root manager and reboot."
+      },
+      "supportedRoots": [
+        "MAGISK"
+      ],
+      "requiresZygisk": false,
+      "providesZygisk": false,
+      "incompatibleWith": [],
+      "supportedAbis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64",
+        "x86"
+      ],
+      "minAndroidSdk": 26,
+      "officialRepoUrl": "https://github.com/Magisk-Modules-Repo/CloudflareDNS4Magisk",
+      "releasesApiUrl": null,
       "recommended": false
     }
   ]

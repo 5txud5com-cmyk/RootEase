@@ -103,34 +103,43 @@ class AppContainer(context: Context) {
         bundled: List<BundledPluginZip>,
         installed: List<InstalledModule>
     ): List<PluginCatalogItem> {
+        val mapping = mapOf(
+            "Zygisk-Next.zip" to "zygisk_next",
+            "Shamiko.zip" to "shamiko",
+            "PlayIntegrityFix.zip" to "play_integrity_fix",
+            "TrickyStore.zip" to "tricky_store",
+            "LSPosed.zip" to "lsposed_jingmatrix",
+            "AdBlockHosts.zip" to "systemless_hosts",
+            "CloudflareDNS.zip" to "cloudflare_dns"
+        )
+
+        val catalogById = catalog.associateBy { it.id }
         val items = mutableListOf<PluginCatalogItem>()
         val matchedCatalogIds = mutableSetOf<String>()
 
-        // 1. Сначала добавляем все встроенные .zip из assets/plugins/
         for (zip in bundled) {
-            val matchedMeta = matchCatalogEntry(zip, catalog)
-            if (matchedMeta != null) {
-                matchedCatalogIds += matchedMeta.id
-            }
-            val effectiveId = zip.moduleId?.takeIf { it.isNotBlank() } ?: matchedMeta?.id ?: zip.fileName.removeSuffix(".zip")
-            val effectiveName = matchedMeta?.name ?: zip.name?.takeIf { it.isNotBlank() } ?: zip.fileName.removeSuffix(".zip")
+            val mappedId = mapping[zip.fileName] ?: continue
+            val meta = catalogById[mappedId] ?: continue
 
-            val installedMatch = findInstalledMatch(effectiveId, effectiveName, installed)
+            matchedCatalogIds += mappedId
+
+            val installedMatch = findInstalledMatch(
+                mappedId,
+                meta.name,
+                installed
+            )
+
             items += PluginCatalogItem(
                 key = "asset:${zip.fileName}",
-                moduleId = effectiveId,
-                name = effectiveName,
+                moduleId = mappedId,
+                name = meta.name,
                 version = zip.version ?: installedMatch?.version.orEmpty(),
-                author = matchedMeta?.author ?: zip.author.orEmpty().ifBlank { "Community" },
-                category = matchedMeta?.category ?: "bundled",
-                descriptionRu = matchedMeta?.summary?.ru
-                    ?: zip.description?.takeIf { it.isNotBlank() }
-                    ?: "Встроенный модуль (${zip.fileName}, ${PluginInstallManager.formatBytes(zip.sizeBytes)}).",
-                descriptionEn = matchedMeta?.summary?.en
-                    ?: zip.description?.takeIf { it.isNotBlank() }
-                    ?: "Bundled module (${zip.fileName}, ${PluginInstallManager.formatBytes(zip.sizeBytes)}).",
-                installTipRu = matchedMeta?.installTip?.ru ?: "",
-                installTipEn = matchedMeta?.installTip?.en ?: "",
+                author = meta.author,
+                category = meta.category,
+                descriptionRu = meta.summary.ru,
+                descriptionEn = meta.summary.en,
+                installTipRu = meta.installTip.ru,
+                installTipEn = meta.installTip.en,
                 source = PluginSource.BundledAsset(
                     assetFileName = zip.fileName,
                     sizeBytes = zip.sizeBytes,
@@ -142,14 +151,21 @@ class AppContainer(context: Context) {
             )
         }
 
-        // 2. Затем добавляем модули из plugins.json (с внешней ссылкой downloadUrl или справочные)
         for (entry in catalog) {
             if (entry.id in matchedCatalogIds) continue
-            val installedMatch = findInstalledMatch(entry.id, entry.name, installed)
-            val source = when {
-                !entry.downloadUrl.isNullOrBlank() -> PluginSource.RemoteUrl(entry.downloadUrl)
-                else -> PluginSource.InfoOnly
+
+            val installedMatch = findInstalledMatch(
+                entry.id,
+                entry.name,
+                installed
+            )
+
+            val source = if (!entry.downloadUrl.isNullOrBlank()) {
+                PluginSource.RemoteUrl(entry.downloadUrl)
+            } else {
+                PluginSource.InfoOnly
             }
+
             items += PluginCatalogItem(
                 key = "catalog:${entry.id}",
                 moduleId = entry.id,
@@ -169,23 +185,6 @@ class AppContainer(context: Context) {
         }
 
         return items
-    }
-
-    private fun matchCatalogEntry(
-        zip: BundledPluginZip,
-        catalog: List<PluginModuleEntry>
-    ): PluginModuleEntry? {
-        val normId = normalizeKey(zip.moduleId)
-        val normFile = normalizeKey(zip.fileName.removeSuffix(".zip"))
-        return catalog.firstOrNull { entry ->
-            val entryId = normalizeKey(entry.id)
-            val entryName = normalizeKey(entry.name)
-            (normId.isNotEmpty() && (normId == entryId || normId in entry.incompatibleWith.map(::normalizeKey))) ||
-                normFile.contains(entryId) ||
-                normFile.contains(entryName) ||
-                (entryId == "playintegrityfix" && (normFile.contains("pif") || normFile.contains("playintegrity"))) ||
-                (entryId == "zygisksu" && normFile.contains("zygisknext"))
-        }
     }
 
     private fun findInstalledMatch(
