@@ -11,10 +11,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import io.rootease.core.model.CheckStatus
-import io.rootease.ui.theme.StatusFail
-import io.rootease.ui.theme.StatusInfo
-import io.rootease.ui.theme.StatusPass
-import io.rootease.ui.theme.StatusWarning
+import io.rootease.ui.theme.LocalStatusPalette
 
 @Composable
 fun StatusBadge(
@@ -22,11 +19,12 @@ fun StatusBadge(
     status: CheckStatus,
     modifier: Modifier = Modifier
 ) {
+    val palette = LocalStatusPalette.current
     val color: Color = when (status) {
-        CheckStatus.PASS -> StatusPass
-        CheckStatus.WARNING -> StatusWarning
-        CheckStatus.FAIL -> StatusFail
-        CheckStatus.INFO -> StatusInfo
+        CheckStatus.PASS -> palette.pass
+        CheckStatus.WARNING -> palette.warning
+        CheckStatus.FAIL -> palette.fail
+        CheckStatus.INFO -> palette.info
     }
 
     Text(

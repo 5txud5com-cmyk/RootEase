@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.core.os.LocaleListCompat
 import io.rootease.ui.navigation.RootEaseNavHost
 import io.rootease.ui.theme.RootEaseTheme
+import io.rootease.ui.theme.ThemeMode
 import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
@@ -25,13 +26,21 @@ class MainActivity : AppCompatActivity() {
         setContent {
             var isRussian by remember {
                 mutableStateOf(
-                    Locale.getDefault().language.equals("ru", ignoreCase = true)
+                    !Locale.getDefault().language.equals("en", ignoreCase = true)
                 )
             }
+            var themeMode by remember {
+                mutableStateOf(appContainer.themePreferences.loadThemeMode())
+            }
 
-            RootEaseTheme {
+            RootEaseTheme(themeMode = themeMode) {
                 RootEaseNavHost(
                     container = appContainer,
+                    themeMode = themeMode,
+                    onSelectThemeMode = { selected ->
+                        themeMode = selected
+                        appContainer.themePreferences.saveThemeMode(selected)
+                    },
                     isRussian = isRussian,
                     onToggleLanguage = {
                         val nextLang = if (isRussian) "en" else "ru"

@@ -25,5 +25,7 @@ data class PluginModuleEntry(
     val minAndroidSdk: Int,
     val officialRepoUrl: String,
     val releasesApiUrl: String? = null,
+    val downloadUrl: String? = null,
+    val sha256: String? = null,
     val recommended: Boolean = false
 )

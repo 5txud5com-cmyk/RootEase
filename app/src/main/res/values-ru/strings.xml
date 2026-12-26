@@ -8,10 +8,14 @@
     <string name="nav_plugins">Плагины</string>
     <string name="nav_tools">Утилиты</string>
 
-    <!-- Шапка -->
+    <!-- Шапка и переключатель темы -->
     <string name="action_reboot_menu">Расширенная перезагрузка</string>
     <string name="action_switch_language">EN</string>
     <string name="action_refresh">Обновить</string>
+    <string name="action_theme_menu">Тема</string>
+    <string name="theme_system">Системная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
 
     <!-- Модуль диагностики -->
     <string name="diag_title">Мастер готовности</string>
@@ -36,6 +40,12 @@
     <!-- Модуль плагинов -->
     <string name="plugins_title">Безопасный каталог плагинов</string>
     <string name="plugins_subtitle">Фильтр совместимости, SHA-256 и защита от бутлупа</string>
+    <string name="plugins_install">Установить</string>
+    <string name="plugins_installed">Установлено</string>
+    <string name="plugins_no_zip">Нет .zip архива</string>
+    <string name="plugins_start_flash">Установить модуль</string>
+    <string name="plugins_reboot_now">Перезагрузить</string>
+    <string name="plugins_close">Закрыть</string>
     <string name="plugins_emergency_disable">Отключить все модули</string>
     <string name="plugins_emergency_desc">Создаёт флаг disable в /data/adb/modules/* для выхода из бутлупа</string>
 

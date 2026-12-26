@@ -1,13 +1,17 @@
 package io.rootease.ui.navigation
 
-import androidx.compose.ui.unit.dp
-
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.BrightnessAuto
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.PowerSettingsNew
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -26,6 +30,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -34,8 +39,10 @@ import io.rootease.R
 import io.rootease.di.AppContainer
 import io.rootease.ui.banks.BanksScreen
 import io.rootease.ui.components.RebootMenuSheet
+import io.rootease.ui.components.isSamsungDevice
 import io.rootease.ui.diagnostics.DiagnosticsScreen
 import io.rootease.ui.plugins.PluginsScreen
+import io.rootease.ui.theme.ThemeMode
 import io.rootease.ui.tools.ToolsScreen
 import kotlinx.coroutines.launch
 
@@ -43,6 +50,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun RootEaseNavHost(
     container: AppContainer,
+    themeMode: ThemeMode,
+    onSelectThemeMode: (ThemeMode) -> Unit,
     isRussian: Boolean,
     onToggleLanguage: () -> Unit
 ) {
@@ -53,8 +62,9 @@ fun RootEaseNavHost(
     val scope = rememberCoroutineScope()
 
     var showRebootSheet by remember { mutableStateOf(false) }
+    var showThemeMenu by remember { mutableStateOf(false) }
 
-    val isSamsung = container.diagnostics.value?.device?.isSamsung == true
+    val isSamsung = isSamsungDevice()
 
     Scaffold(
         topBar = {
@@ -70,12 +80,54 @@ fun RootEaseNavHost(
                     )
                 },
                 actions = {
+                    // Кнопка переключения темы (Системная / Светлая / Тёмная)
+                    IconButton(onClick = { showThemeMenu = true }) {
+                        Icon(
+                            imageVector = when (themeMode) {
+                                ThemeMode.SYSTEM -> Icons.Outlined.BrightnessAuto
+                                ThemeMode.LIGHT -> Icons.Outlined.LightMode
+                                ThemeMode.DARK -> Icons.Outlined.DarkMode
+                            },
+                            contentDescription = stringResource(R.string.action_theme_menu)
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = showThemeMenu,
+                        onDismissRequest = { showThemeMenu = false }
+                    ) {
+                        val options = listOf(
+                            ThemeMode.SYSTEM to stringResource(R.string.theme_system),
+                            ThemeMode.LIGHT to stringResource(R.string.theme_light),
+                            ThemeMode.DARK to stringResource(R.string.theme_dark)
+                        )
+                        options.forEach { (mode, label) ->
+                            DropdownMenuItem(
+                                text = { Text(label) },
+                                onClick = {
+                                    showThemeMenu = false
+                                    onSelectThemeMode(mode)
+                                },
+                                trailingIcon = if (themeMode == mode) {
+                                    {
+                                        Icon(
+                                            imageVector = Icons.Outlined.Check,
+                                            contentDescription = null
+                                        )
+                                    }
+                                } else null
+                            )
+                        }
+                    }
+
+                    // Кнопка смены языка RU / EN
                     IconButton(onClick = onToggleLanguage) {
                         Icon(
                             imageVector = Icons.Outlined.Translate,
                             contentDescription = stringResource(R.string.action_switch_language)
                         )
                     }
+
+                    // Обновление диагностики
                     IconButton(
                         onClick = {
                             scope.launch {
@@ -91,6 +143,8 @@ fun RootEaseNavHost(
                             contentDescription = stringResource(R.string.action_refresh)
                         )
                     }
+
+                    // Умное меню расширенной перезагрузки
                     IconButton(onClick = { showRebootSheet = true }) {
                         Icon(
                             imageVector = Icons.Outlined.PowerSettingsNew,
@@ -165,9 +219,9 @@ fun RootEaseNavHost(
 
     if (showRebootSheet) {
         RebootMenuSheet(
-            isSamsungDevice = isSamsung,
             isRussian = isRussian,
             onDismiss = { showRebootSheet = false },
+            samsungOverride = isSamsung,
             onExecuteReboot = { target ->
                 scope.launch {
                     val res = container.currentStrategy().reboot(target)

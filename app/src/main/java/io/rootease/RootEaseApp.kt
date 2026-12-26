@@ -12,11 +12,11 @@ class RootEaseApp : Application() {
     override fun onCreate() {
         super.onCreate()
 
-        // Инициализируем libsu в смешанном режиме (root при наличии, без падения без root)
+        // Инициализируем libsu 6.x в смешанном режиме (root при наличии, без падения без root)
         Shell.enableVerboseLogging = BuildConfig.DEBUG
+        Shell.enableLegacyStderrRedirection = true
         Shell.setDefaultBuilder(
             Shell.Builder.create()
-                .setFlags(Shell.FLAG_REDIRECT_STDERR)
                 .setTimeout(15)
         )
 
