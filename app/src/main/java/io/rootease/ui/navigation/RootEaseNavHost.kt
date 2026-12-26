@@ -1,5 +1,7 @@
 package io.rootease.ui.navigation
 
+import androidx.compose.ui.unit.dp
+
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.PowerSettingsNew
