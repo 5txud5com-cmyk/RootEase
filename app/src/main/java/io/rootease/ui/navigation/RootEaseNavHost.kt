@@ -300,9 +300,9 @@ private fun RootAuthorizationScreen(
                     )
                     Text(
                         text = if (isRussian)
-                            "RootEase управляет системными модулями и выполняет системные команды. Разрешите Root-доступ в менеджере root-прав, чтобы продолжить."
+                            "RootEase управляет системными модулями и выполняет системные команды. Если вы используете KernelSU Next, откройте его менеджер, найдите RootEase в списке приложений и разрешите ему Root-доступ. Затем вернитесь сюда и нажмите «Проверить снова»."
                         else
-                            "RootEase manages system modules and runs system commands. Grant root access in your root manager to continue.",
+                            "RootEase manages system modules and runs system commands. If you use KernelSU Next, open its manager, find RootEase in the app list, and grant it root access. Then return here and tap Check again.",
                         modifier = Modifier.padding(top = 12.dp, bottom = 20.dp)
                     )
                     Button(
