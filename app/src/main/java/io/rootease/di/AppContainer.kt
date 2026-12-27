@@ -17,6 +17,7 @@ import io.rootease.core.root.InstalledModule
 import io.rootease.core.root.LibSuShellExecutor
 import io.rootease.core.root.RootDetector
 import io.rootease.core.root.RootManagerType
+import io.rootease.core.root.RebootTarget
 import io.rootease.core.root.RootShellExecutor
 import io.rootease.core.root.RootStrategy
 import io.rootease.core.root.ShellResult
