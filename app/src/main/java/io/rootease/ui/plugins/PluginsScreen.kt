@@ -95,6 +95,33 @@ fun PluginsScreen(
         )
     }
 
+    val visiblePlugins = remember(unifiedPlugins, catalogModules, snapshot) {
+        val currentSnapshot = snapshot
+        val manager = currentSnapshot?.rootInfo?.manager
+        val device = currentSnapshot?.device
+
+        unifiedPlugins.filter { plugin ->
+            if (plugin.isInstalled) {
+                true
+            } else {
+                val meta = catalogModules.firstOrNull { it.id == plugin.moduleId }
+
+                meta != null &&
+                    plugin.source !is PluginSource.InfoOnly &&
+                    currentSnapshot?.rootInfo?.isRootGranted == true &&
+                    manager != null &&
+                    manager.name != "UNKNOWN" &&
+                    manager.name in meta.supportedRoots &&
+                    device != null &&
+                    device.sdkInt >= meta.minAndroidSdk &&
+                    (
+                        device.supportedAbis.isEmpty() ||
+                            device.supportedAbis.any { it in meta.supportedAbis }
+                    )
+            }
+        }
+    }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -147,7 +174,7 @@ fun PluginsScreen(
             }
         }
 
-        items(unifiedPlugins, key = { it.key }) { plugin ->
+        items(visiblePlugins, key = { it.key }) { plugin ->
             val compatibility = remember(plugin, snapshot, isRussian) {
                 pluginsViewModel.evaluateCompatibility(plugin, isRussian)
             }
