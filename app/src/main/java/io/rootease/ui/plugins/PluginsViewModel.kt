@@ -81,15 +81,68 @@ class PluginsViewModel(
         _installState.value = InstallProgressState.Idle
     }
 
-    fun startInstall(item: PluginCatalogItem, isRussian: Boolean) {
+    fun startInstall(item: PluginCatalogItem, isRussian: Boolean, warningsAcknowledged: Boolean) {
         if (_isInstalling.value) return
-        val snapshot = container.diagnostics.value
-        val rootManager = snapshot?.rootInfo?.manager ?: RootManagerType.UNKNOWN
 
         installJob?.cancel()
         installJob = viewModelScope.launch {
             _isInstalling.value = true
             try {
+                if (!container.verifyRootAuthorizationForInstall()) {
+                    _installState.value = InstallProgressState.Finished(
+                        moduleName = item.name,
+                        success = false,
+                        logLines = emptyList(),
+                        errorMessage = if (isRussian)
+                            "Root-доступ отсутствует или отозван. Повторите авторизацию."
+                        else
+                            "Root access is missing or revoked. Please authorize again."
+                    )
+                    return@launch
+                }
+
+                val compatibility = evaluateCompatibility(item, isRussian)
+
+                if (compatibility.isBlocked) {
+                    _installState.value = InstallProgressState.Finished(
+                        moduleName = item.name,
+                        success = false,
+                        logLines = emptyList(),
+                        errorMessage = compatibility.reasons.joinToString("\n")
+                    )
+                    return@launch
+                }
+
+                if (compatibility.hasWarnings && !warningsAcknowledged) {
+                    _installState.value = InstallProgressState.Finished(
+                        moduleName = item.name,
+                        success = false,
+                        logLines = emptyList(),
+                        errorMessage = if (isRussian)
+                            "Перед установкой необходимо подтвердить предупреждения о совместимости."
+                        else
+                            "You must acknowledge compatibility warnings before installation."
+                    )
+                    return@launch
+                }
+
+                val rootManager =
+                    container.diagnostics.value?.rootInfo?.manager
+                        ?: RootManagerType.UNKNOWN
+
+                if (rootManager == RootManagerType.UNKNOWN) {
+                    _installState.value = InstallProgressState.Finished(
+                        moduleName = item.name,
+                        success = false,
+                        logLines = emptyList(),
+                        errorMessage = if (isRussian)
+                            "Не удалось определить root-менеджер. Проверьте Root-доступ."
+                        else
+                            "Could not detect the root manager. Check root access."
+                    )
+                    return@launch
+                }
+
                 container.pluginInstallManager.installPlugin(
                     item = item,
                     rootManager = rootManager,
@@ -104,7 +157,20 @@ class PluginsViewModel(
                     moduleName = item.name,
                     success = false,
                     logLines = emptyList(),
-                    errorMessage = if (isRussian) "Установка отменена пользователем." else "Installation cancelled."
+                    errorMessage = if (isRussian)
+                        "Установка отменена пользователем."
+                    else
+                        "Installation cancelled."
+                )
+            } catch (err: Throwable) {
+                _installState.value = InstallProgressState.Finished(
+                    moduleName = item.name,
+                    success = false,
+                    logLines = emptyList(),
+                    errorMessage = err.message ?: if (isRussian)
+                        "Неизвестная ошибка установки."
+                    else
+                        "Unknown installation error."
                 )
             } finally {
                 _isInstalling.value = false
@@ -114,7 +180,7 @@ class PluginsViewModel(
 
     fun rebootAfterInstall(onError: (String) -> Unit, isRussian: Boolean) {
         viewModelScope.launch {
-            val res = container.currentStrategy().reboot(RebootTarget.SYSTEM)
+            val res = container.reboot(RebootTarget.SYSTEM)
             if (!res.isSuccess) {
                 onError(
                     if (isRussian) "Не удалось перезагрузить устройство (проверьте Root)."

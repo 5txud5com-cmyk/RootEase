@@ -83,6 +83,16 @@ class PluginInstallManager(
                 verifyZipArchive(tempZip, isRussian)
             }
 
+            // Повторная проверка непосредственно перед установкой.
+            if (!shell.isRootAvailable()) {
+                error(
+                    if (isRussian)
+                        "Root-доступ отсутствует или был отозван. Установка остановлена."
+                    else
+                        "Root access is missing or was revoked. Installation stopped."
+                )
+            }
+
             // 3. Запуск прошивки через соответствующий CLI Root-менеджера
             val installCommand = buildInstallCommand(rootManager, tempZip.absolutePath, isRussian)
             val liveLogs = Collections.synchronizedList(mutableListOf<String>())
@@ -107,7 +117,7 @@ class PluginInstallManager(
                     }
                 }
                 try {
-                    executeShellStreaming(installCommand, liveLogs)
+                    executeShellStreaming(installCommand, liveLogs, isRussian)
                 } finally {
                     logPoller.cancelAndJoin()
                 }
@@ -294,48 +304,43 @@ class PluginInstallManager(
             "'" + value.replace("'", "'\\''") + "'"
 
         val archive = quote(zipFile.absolutePath)
+
+        data class ZipTool(val prefix: String)
+
         val tools = listOf(
-            "unzip",
-            "/data/adb/ksu/bin/busybox",
-            "/data/adb/magisk/busybox"
+            ZipTool("/data/adb/ksu/bin/busybox unzip"),
+            ZipTool("/data/adb/magisk/busybox unzip"),
+            ZipTool("unzip")
         )
 
-        var entries: List<String>? = null
         var selectedTool: String? = null
+        var entries: List<String> = emptyList()
 
         for (tool in tools) {
-            val prefix = tool
-            val test = shell.exec("$prefix -t $archive")
+            val test = shell.exec("${tool.prefix} -t $archive")
             if (!test.isSuccess) continue
 
-            val listed = shell.exec("$prefix -Z1 $archive")
-            if (listed.isSuccess && listed.out.isNotEmpty()) {
-                entries = listed.out
-                selectedTool = prefix
-                break
+            val listing = shell.exec("${tool.prefix} -l $archive")
+            if (!listing.isSuccess) continue
+
+            val rowPattern = Regex("^\\s*\\d+\\s+\\S+\\s+\\S+\\s+(.+?)\\s*$")
+            val names = listing.out.mapNotNull { line ->
+                rowPattern.find(line)?.groupValues?.get(1)
             }
 
-            val longList = shell.exec("$prefix -l $archive")
-            if (longList.isSuccess) {
-                val rowPattern = Regex("^\\s*\\d+\\s+\\S+\\s+\\S+\\s+(.+?)\\s*$")
-                val names = longList.out.mapNotNull { line ->
-                    rowPattern.find(line)?.groupValues?.get(1)
-                }
-                if (names.isNotEmpty()) {
-                    entries = names
-                    selectedTool = prefix
-                    break
-                }
-            }
+            if (names.isEmpty()) continue
+
+            selectedTool = tool.prefix
+            entries = names
+            break
         }
 
-        val archiveEntries = entries
-            ?: fail("Не удалось проверить ZIP: unzip/BusyBox недоступен или архив повреждён.",
-                "Could not verify ZIP: unzip/BusyBox unavailable or archive is invalid.")
-        val unzipCommand = selectedTool
-            ?: fail("Не удалось выбрать программу проверки ZIP.", "Could not select a ZIP validation tool.")
+        val unzipCommand = selectedTool ?: fail(
+            "Не удалось проверить ZIP: распаковщик недоступен или архив повреждён.",
+            "Could not verify ZIP: extractor unavailable or archive is invalid."
+        )
 
-        for (name in archiveEntries) {
+        for (name in entries) {
             val unsafe = name.startsWith("/") ||
                 name.startsWith("\\") ||
                 name.contains('\\') ||
@@ -344,30 +349,40 @@ class PluginInstallManager(
                 name.split('/').any { it == ".." || it == "." }
 
             if (unsafe) {
-                fail("Защита Zip Slip: опасный путь в архиве: $name",
-                    "Zip Slip protection: unsafe archive path: $name")
+                fail(
+                    "Защита Zip Slip: опасный путь в архиве: $name",
+                    "Zip Slip protection: unsafe archive path: $name"
+                )
             }
         }
 
-        if (archiveEntries.count { it == "module.prop" } != 1) {
-            fail("В корне архива должен находиться ровно один module.prop.",
-                "Archive must contain exactly one root-level module.prop.")
+        if (entries.count { it == "module.prop" } != 1) {
+            fail(
+                "В корне архива должен находиться ровно один module.prop.",
+                "Archive must contain exactly one root-level module.prop."
+            )
         }
 
         val propResult = shell.exec("$unzipCommand -p $archive module.prop")
         if (!propResult.isSuccess || propResult.outputText.isBlank()) {
-            fail("Не удалось прочитать module.prop из архива.",
-                "Could not read module.prop from archive.")
+            fail(
+                "Не удалось прочитать module.prop из архива.",
+                "Could not read module.prop from archive."
+            )
         }
 
         val props = parseModuleProp(propResult.outputText)
         val id = props["id"]?.takeIf { it.isNotBlank() }
-            ?: fail("В module.prop не указано поле id.",
-                "module.prop is missing the required 'id' property.")
+            ?: fail(
+                "В module.prop не указано поле id.",
+                "module.prop is missing the required 'id' property."
+            )
 
         if (!SAFE_MODULE_ID_REGEX.matches(id)) {
-            fail("Некорректный id модуля в module.prop: $id",
-                "Invalid module id in module.prop: $id")
+            fail(
+                "Некорректный id модуля в module.prop: $id",
+                "Invalid module id in module.prop: $id"
+            )
         }
 
         return id
@@ -392,8 +407,18 @@ class PluginInstallManager(
 
     private suspend fun executeShellStreaming(
         command: String,
-        liveLogs: MutableList<String>
+        liveLogs: MutableList<String>,
+        isRussian: Boolean
     ): com.topjohnwu.superuser.Shell.Result = withContext(Dispatchers.IO) {
+        if (!shell.isRootAvailable()) {
+            throw IllegalStateException(
+                if (isRussian)
+                    "Root-доступ отозван. Запуск установки остановлен."
+                else
+                    "Root access was revoked. Installation was stopped."
+            )
+        }
+
         suspendCancellableCoroutine { continuation ->
             val stdout = mutableListOf<String>()
             val stderr = mutableListOf<String>()
@@ -410,6 +435,13 @@ class PluginInstallManager(
                 if (continuation.isActive) {
                     continuation.resume(result)
                 }
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (interrupted: InterruptedException) {
+                Thread.currentThread().interrupt()
+                throw CancellationException(
+                    "Plugin installation was interrupted."
+                ).also { it.initCause(interrupted) }
             } catch (t: Throwable) {
                 if (continuation.isActive) {
                     continuation.resumeWithException(t)

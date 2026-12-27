@@ -152,7 +152,6 @@
       "requiresZygisk": true,
       "providesZygisk": false,
       "incompatibleWith": [
-        "zygisk_lsposed",
         "riru_lsposed"
       ],
       "supportedAbis": [

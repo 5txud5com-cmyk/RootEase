@@ -171,16 +171,16 @@ class FallbackRootStrategy(
     override suspend fun isAppHidden(packageName: String): Boolean = false
 
     override suspend fun clearAppData(packageName: String): ShellResult =
-        shell.exec("pm clear ${shellQuote(packageName)}")
+        ShellResult(-1, emptyList(), listOf("Root manager not detected. Operation blocked."))
 
     override suspend fun disableUsbDebugging(): ShellResult =
-        shell.exec("settings put global adb_enabled 0")
+        ShellResult(-1, emptyList(), listOf("Root manager not detected. Operation blocked."))
 
     override suspend fun disableAllModules(): ShellResult =
-        shell.exec("for d in /data/adb/modules/*; do [ -d \"\$d\" ] && touch \"\$d/disable\"; done")
+        ShellResult(-1, emptyList(), listOf("Root manager not detected. Operation blocked."))
 
     override suspend fun reboot(target: RebootTarget): ShellResult =
-        shell.exec(target.shellCommand)
+        ShellResult(-1, emptyList(), listOf("Root manager not detected. Operation blocked."))
 }
 
 fun RootStrategy(shell: RootShellExecutor, manager: RootManagerType): RootStrategy = when (manager) {

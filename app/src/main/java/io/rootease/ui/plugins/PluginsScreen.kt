@@ -171,7 +171,7 @@ fun PluginsScreen(
             installState = installState,
             isInstalling = isInstalling,
             isRussian = isRussian,
-            onStartInstall = { pluginsViewModel.startInstall(plugin, isRussian) },
+            onStartInstall = { acknowledged -> pluginsViewModel.startInstall(plugin, isRussian, acknowledged) },
             onRequestReboot = { confirmRebootAfterInstall = true },
             onDismiss = { pluginsViewModel.dismissInstallSheet() }
         )
@@ -439,7 +439,7 @@ private fun PluginInstallBottomSheet(
     installState: InstallProgressState,
     isInstalling: Boolean,
     isRussian: Boolean,
-    onStartInstall: () -> Unit,
+    onStartInstall: (Boolean) -> Unit,
     onRequestReboot: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -512,7 +512,7 @@ private fun PluginInstallBottomSheet(
                     }
 
                     Button(
-                        onClick = onStartInstall,
+                        onClick = { onStartInstall(warningAcknowledged) },
                         enabled = warningAcknowledged && !compatibility.isBlocked,
                         modifier = Modifier.fillMaxWidth()
                     ) {

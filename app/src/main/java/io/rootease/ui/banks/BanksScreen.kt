@@ -97,7 +97,7 @@ fun BanksScreen(
                     isRussian = isRussian,
                     onClearData = {
                         scope.launch {
-                            val res = container.currentStrategy().clearAppData(app.packageName)
+                            val res = container.clearAppData(app.packageName)
                             onMessage(
                                 if (res.isSuccess) {
                                     if (isRussian) "Данные ${app.name.ru} очищены" else "${app.name.en} data cleared"

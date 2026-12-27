@@ -144,10 +144,10 @@ class PluginCompatibilityChecker {
                 if (isTargetZygiskNext && installedNorm == normalizedTargetId) continue
                 if (isTargetReZygisk && installedNorm == normalizedTargetId) continue
                 if (installedNorm in targetIncompat) {
-                    reasons += if (isRussian) {
-                        "Конфликт с установленным модулем «${mod.name}» (/data/adb/modules/${mod.id})."
+                    warnings += if (isRussian) {
+                        "Возможная несовместимость с модулем «${mod.name}» (/data/adb/modules/${mod.id}). Продолжайте только если понимаете риск."
                     } else {
-                        "Conflicts with installed module \"${mod.name}\" (/data/adb/modules/${mod.id})."
+                        "Potential incompatibility with module \"${mod.name}\" (/data/adb/modules/${mod.id}). Proceed only if you understand the risk."
                     }
                 }
             }

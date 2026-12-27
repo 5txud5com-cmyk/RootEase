@@ -53,4 +53,9 @@ class MainActivity : AppCompatActivity() {
             }
         }
     }
+
+    override fun onResume() {
+        super.onResume()
+        (application as RootEaseApp).container.recheckRootAuthorizationAsync()
+    }
 }

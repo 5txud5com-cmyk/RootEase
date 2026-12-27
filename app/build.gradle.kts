@@ -29,7 +29,7 @@ android {
         buildConfigField(
             "String",
             "CLOUD_BASE_URL",
-            "\"${resolveConfigProp("ROOTEASE_CLOUD_BASE_URL", "https://raw.githubusercontent.com/YOUR_ORG/RootEase/main/cloud-data")}\""
+            "\"${resolveConfigProp("ROOTEASE_CLOUD_BASE_URL", "https://raw.githubusercontent.com/5txud5com-cmyk/RootEase/main/cloud-data")}\""
         )
         buildConfigField(
             "String",
@@ -39,7 +39,7 @@ android {
         buildConfigField(
             "String",
             "GITHUB_REPO",
-            "\"${resolveConfigProp("ROOTEASE_GITHUB_REPO", "YOUR_ORG/RootEase")}\""
+            "\"${resolveConfigProp("ROOTEASE_GITHUB_REPO", "5txud5com-cmyk/RootEase")}\""
         )
     }
 

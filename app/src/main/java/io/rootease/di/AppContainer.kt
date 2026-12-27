@@ -1,6 +1,7 @@
 package io.rootease.di
 
 import android.content.Context
+import android.util.Log
 import io.rootease.core.data.BundledPluginZip
 import io.rootease.core.data.CloudRepository
 import io.rootease.core.data.ThemePreferences
@@ -19,6 +20,7 @@ import io.rootease.core.root.RootManagerType
 import io.rootease.core.root.RootShellExecutor
 import io.rootease.core.root.RootStrategy
 import io.rootease.core.root.ShellResult
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -30,6 +32,12 @@ import kotlinx.coroutines.launch
 /**
  * Лёгкий DI-контейнер уровня приложения.
  */
+enum class RootAuthorizationState {
+    CHECKING,
+    GRANTED,
+    DENIED
+}
+
 class AppContainer(context: Context) {
     private val appContext = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -40,6 +48,11 @@ class AppContainer(context: Context) {
     val playIntegrityClient: PlayIntegrityClient = PlayIntegrityClient(appContext)
     val pluginInstallManager: PluginInstallManager = PluginInstallManager(appContext, shell)
     val themePreferences: ThemePreferences = ThemePreferences(appContext)
+
+    private val _rootAuthorizationState =
+        MutableStateFlow(RootAuthorizationState.CHECKING)
+    val rootAuthorizationState: StateFlow<RootAuthorizationState> =
+        _rootAuthorizationState.asStateFlow()
 
     private val _diagnostics = MutableStateFlow<DiagnosticsSnapshot?>(null)
     val diagnostics: StateFlow<DiagnosticsSnapshot?> = _diagnostics.asStateFlow()
@@ -69,15 +82,169 @@ class AppContainer(context: Context) {
 
     fun bootstrapAsync() {
         scope.launch {
-            refreshCatalogsLocal()
-            refreshDiagnostics()
+            var granted = false
+            try {
+                _rootAuthorizationState.value = RootAuthorizationState.CHECKING
+
+                granted = shell.requestRootAccess()
+
+                runStartupStep("catalog loading") {
+                    refreshCatalogsLocal()
+                }
+
+                if (granted) {
+                    runStartupStep("initial diagnostics") {
+                        refreshDiagnostics()
+                    }
+                    granted = granted && shell.isRootAvailable()
+                } else {
+                    _diagnostics.value = null
+                }
+            } catch (cancelled: CancellationException) {
+                granted = false
+                throw cancelled
+            } catch (error: Throwable) {
+                granted = false
+                Log.e(TAG, "Root startup failed", error)
+            } finally {
+                _rootAuthorizationState.value =
+                    if (granted) RootAuthorizationState.GRANTED
+                    else RootAuthorizationState.DENIED
+            }
         }
     }
 
-    suspend fun refreshDiagnostics(): DiagnosticsSnapshot {
-        val snapshot = rootDetector.runFullDiagnostics()
-        _diagnostics.value = snapshot
-        return snapshot
+    suspend fun retryRootAuthorization(): Boolean {
+        _rootAuthorizationState.value = RootAuthorizationState.CHECKING
+        var granted = false
+
+        try {
+            granted = shell.retryRootAccess()
+
+            if (granted) {
+                runStartupStep("diagnostics after authorization retry") {
+                    refreshDiagnostics()
+                }
+                granted = granted && shell.isRootAvailable()
+            } else {
+                _diagnostics.value = null
+            }
+        } catch (cancelled: CancellationException) {
+            granted = false
+            throw cancelled
+        } catch (error: Throwable) {
+            granted = false
+            Log.e(TAG, "Root authorization retry failed", error)
+            _diagnostics.value = null
+        } finally {
+            _rootAuthorizationState.value =
+                if (granted) RootAuthorizationState.GRANTED
+                else RootAuthorizationState.DENIED
+        }
+
+        return granted
+    }
+
+    fun recheckRootAuthorizationAsync() {
+        scope.launch {
+            if (_rootAuthorizationState.value == RootAuthorizationState.CHECKING) {
+                return@launch
+            }
+
+            val wasGranted =
+                _rootAuthorizationState.value == RootAuthorizationState.GRANTED
+
+            val granted = shell.isRootAvailable()
+
+            _rootAuthorizationState.value =
+                if (granted) RootAuthorizationState.GRANTED
+                else RootAuthorizationState.DENIED
+
+            if (!granted) {
+                _diagnostics.value = null
+            } else if (!wasGranted) {
+                runStartupStep("diagnostics after root authorization change") {
+                    refreshDiagnostics()
+                }
+            }
+        }
+    }
+
+    suspend fun verifyRootAuthorizationForInstall(): Boolean {
+        if (_rootAuthorizationState.value == RootAuthorizationState.CHECKING) {
+            return false
+        }
+
+        if (!shell.isRootAvailable()) {
+            _rootAuthorizationState.value = RootAuthorizationState.DENIED
+            _diagnostics.value = null
+            return false
+        }
+
+        val snapshot = refreshDiagnostics() ?: return false
+
+        if (!snapshot.rootInfo.isRootGranted || !shell.isRootAvailable()) {
+            _rootAuthorizationState.value = RootAuthorizationState.DENIED
+            _diagnostics.value = null
+            return false
+        }
+
+        return snapshot.rootInfo.manager != RootManagerType.UNKNOWN
+    }
+
+    suspend fun refreshDiagnostics(): DiagnosticsSnapshot? {
+        if (!shell.isRootAvailable()) {
+            _rootAuthorizationState.value = RootAuthorizationState.DENIED
+            _diagnostics.value = null
+            return null
+        }
+
+        return try {
+            val snapshot = rootDetector.runFullDiagnostics()
+
+            if (!shell.isRootAvailable()) {
+                _rootAuthorizationState.value = RootAuthorizationState.DENIED
+                _diagnostics.value = null
+                return null
+            }
+
+            _rootAuthorizationState.value = RootAuthorizationState.GRANTED
+            _diagnostics.value = snapshot
+            snapshot
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Throwable) {
+            val stillRoot = try {
+                shell.isRootAvailable()
+            } catch (_: Throwable) {
+                false
+            }
+
+            _rootAuthorizationState.value =
+                if (stillRoot) RootAuthorizationState.GRANTED
+                else RootAuthorizationState.DENIED
+
+            _diagnostics.value = null
+            Log.e(TAG, "Root diagnostics failed", error)
+            null
+        }
+    }
+
+    private suspend fun runStartupStep(
+        name: String,
+        action: suspend () -> Unit
+    ) {
+        try {
+            action()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Throwable) {
+            Log.e(TAG, "Startup step failed: $name", error)
+        }
+    }
+
+    private companion object {
+        const val TAG = "RootEaseStartup"
     }
 
     suspend fun refreshCatalogsLocal() {
@@ -202,7 +369,9 @@ class AppContainer(context: Context) {
                 (targetId == "zygisksu" && modId == "zygisknext") ||
                 (targetId == "zygisknext" && modId == "zygisksu") ||
                 (targetId == "shamiko" && modId == "zygiskshamiko") ||
-                (targetId == "zygiskshamiko" && modId == "shamiko")
+                (targetId == "zygiskshamiko" && modId == "shamiko") ||
+                (targetId == "lsposedjingmatrix" && modId == "zygisklsposed") ||
+                (targetId == "zygisklsposed" && modId == "lsposedjingmatrix")
         }
     }
 
@@ -216,13 +385,56 @@ class AppContainer(context: Context) {
         refreshCatalogsLocal()
     }
 
+    private suspend fun rootAccessError(): ShellResult? {
+        val snapshot = refreshDiagnostics()
+
+        if (snapshot == null) {
+            return ShellResult(
+                code = -1,
+                out = emptyList(),
+                err = listOf("Root access is unavailable.")
+            )
+        }
+
+        if (snapshot.rootInfo.manager == RootManagerType.UNKNOWN) {
+            return ShellResult(
+                code = -1,
+                out = emptyList(),
+                err = listOf("Root manager could not be identified.")
+            )
+        }
+
+        return null
+    }
+
+    suspend fun reboot(target: RebootTarget): ShellResult {
+        rootAccessError()?.let { return it }
+        return currentStrategy().reboot(target)
+    }
+
+    suspend fun clearAppData(packageName: String): ShellResult {
+        rootAccessError()?.let { return it }
+
+        if (!Regex("^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+$").matches(packageName)) {
+            return ShellResult(
+                code = -1,
+                out = emptyList(),
+                err = listOf("Invalid application package name.")
+            )
+        }
+
+        return currentStrategy().clearAppData(packageName)
+    }
+
     suspend fun disableUsbDebuggingQuickFix(): ShellResult {
+        rootAccessError()?.let { return it }
         val result = currentStrategy().disableUsbDebugging()
         refreshDiagnostics()
         return result
     }
 
     suspend fun disableAllModulesEmergency(): ShellResult {
+        rootAccessError()?.let { return it }
         val result = currentStrategy().disableAllModules()
         refreshDiagnostics()
         return result

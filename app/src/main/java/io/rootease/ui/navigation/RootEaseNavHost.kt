@@ -28,6 +28,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.Alignment
+import io.rootease.di.RootAuthorizationState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -55,6 +64,17 @@ fun RootEaseNavHost(
     isRussian: Boolean,
     onToggleLanguage: () -> Unit
 ) {
+    val authorizationState by container.rootAuthorizationState.collectAsState()
+
+    if (authorizationState != RootAuthorizationState.GRANTED) {
+        RootAuthorizationScreen(
+            state = authorizationState,
+            container = container,
+            isRussian = isRussian
+        )
+        return
+    }
+
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: RootEaseDestination.DIAGNOSTICS.route
@@ -224,7 +244,7 @@ fun RootEaseNavHost(
             samsungOverride = isSamsung,
             onExecuteReboot = { target ->
                 scope.launch {
-                    val res = container.currentStrategy().reboot(target)
+                    val res = container.reboot(target)
                     if (!res.isSuccess) {
                         snackbarHostState.showSnackbar(
                             if (isRussian) {
@@ -237,5 +257,67 @@ fun RootEaseNavHost(
                 }
             }
         )
+    }
+
+}
+
+@Composable
+private fun RootAuthorizationScreen(
+    state: RootAuthorizationState,
+    container: AppContainer,
+    isRussian: Boolean
+) {
+    val scope = rememberCoroutineScope()
+
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            modifier = Modifier.padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            when (state) {
+                RootAuthorizationState.CHECKING -> {
+                    CircularProgressIndicator()
+                    Text(
+                        text = if (isRussian) "Проверяем Root-доступ..."
+                        else "Checking root access...",
+                        modifier = Modifier.padding(top = 20.dp)
+                    )
+                }
+
+                RootAuthorizationState.DENIED -> {
+                    Icon(
+                        imageVector = Icons.Outlined.Shield,
+                        contentDescription = null,
+                        modifier = Modifier.padding(bottom = 16.dp)
+                    )
+                    Text(
+                        text = if (isRussian) "Root-доступ необходим"
+                        else "Root access is required",
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                    Text(
+                        text = if (isRussian)
+                            "RootEase управляет системными модулями и выполняет системные команды. Разрешите Root-доступ в менеджере root-прав, чтобы продолжить."
+                        else
+                            "RootEase manages system modules and runs system commands. Grant root access in your root manager to continue.",
+                        modifier = Modifier.padding(top = 12.dp, bottom = 20.dp)
+                    )
+                    Button(
+                        onClick = {
+                            scope.launch {
+                                container.retryRootAuthorization()
+                            }
+                        }
+                    ) {
+                        Text(if (isRussian) "Повторить запрос" else "Try again")
+                    }
+                }
+
+                RootAuthorizationState.GRANTED -> Unit
+            }
+        }
     }
 }
