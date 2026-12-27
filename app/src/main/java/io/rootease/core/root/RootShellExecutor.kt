@@ -19,16 +19,18 @@ class LibSuShellExecutor : RootShellExecutor {
 
     override suspend fun requestRootAccess(): Boolean =
         withContext(Dispatchers.IO) {
+            Log.i(TAG, "Root request started; appGrantedRoot=${Shell.isAppGrantedRoot()}")
             try {
-                acquireMainShell().isRoot
+                val shell = acquireMainShell()
+                Log.i(TAG, "Root shell received; isRoot=${shell.isRoot}; isAlive=${shell.isAlive}; appGrantedRoot=${Shell.isAppGrantedRoot()}")
+                shell.isRoot
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Throwable) {
-                Log.w(TAG, "Root authorization failed: ${error.message}")
+                Log.w(TAG, "Root authorization failed", error)
                 false
             }
         }
-
     override suspend fun retryRootAccess(): Boolean =
         withContext(Dispatchers.IO) {
             try {
