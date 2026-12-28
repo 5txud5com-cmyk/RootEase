@@ -476,7 +476,7 @@ private fun PluginInstallBottomSheet(
     }
 
     ModalBottomSheet(
-        onDismissRequest = { if (!isInstalling) onDismiss() }
+        onDismissRequest = { onDismiss() }
     ) {
         Column(
             modifier = Modifier
@@ -651,7 +651,7 @@ private fun PluginInstallBottomSheet(
                         }
                         OutlinedButton(
                             onClick = onDismiss,
-                            enabled = !isInstalling,
+                            enabled = true,
                             modifier = Modifier.weight(1f)
                         ) {
                             Text(stringResource(R.string.plugins_close))

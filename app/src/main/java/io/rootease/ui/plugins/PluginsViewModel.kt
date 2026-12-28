@@ -68,17 +68,16 @@ class PluginsViewModel(
 
     fun openInstallSheet(item: PluginCatalogItem) {
         _selectedPlugin.value = item
-        _installState.value = InstallProgressState.Idle
+        if (!_isInstalling.value) {
+            _installState.value = InstallProgressState.Idle
+        }
     }
 
     fun dismissInstallSheet() {
-        if (_isInstalling.value) {
-            installJob?.cancel()
-            installJob = null
-            _isInstalling.value = false
-        }
         _selectedPlugin.value = null
-        _installState.value = InstallProgressState.Idle
+        if (!_isInstalling.value) {
+            _installState.value = InstallProgressState.Idle
+        }
     }
 
     fun startInstall(item: PluginCatalogItem, isRussian: Boolean, warningsAcknowledged: Boolean) {

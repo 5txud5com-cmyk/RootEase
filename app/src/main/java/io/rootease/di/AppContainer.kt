@@ -311,7 +311,16 @@ class AppContainer(context: Context) {
                 source = PluginSource.BundledAsset(
                     assetFileName = zip.fileName,
                     sizeBytes = zip.sizeBytes,
-                    detectedModulePropId = zip.moduleId
+                    detectedModulePropId = zip.moduleId?.takeIf { it.isNotBlank() } ?: when (zip.fileName) {
+                        "Zygisk-Next.zip" -> "zygisksu"
+                        "Shamiko.zip" -> "zygisk_shamiko"
+                        "PlayIntegrityFix.zip" -> "playintegrityfix"
+                        "TrickyStore.zip" -> "tricky_store"
+                        "LSPosed.zip" -> "zygisk_lsposed"
+                        "AdBlockHosts.zip" -> "systemless-hosts"
+                        "CloudflareDNS.zip" -> "CloudflareDNS4Magisk"
+                        else -> null
+                    }
                 ),
                 installedVersion = installedMatch?.version,
                 isInstalled = installedMatch != null,
