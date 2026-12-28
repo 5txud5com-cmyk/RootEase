@@ -82,6 +82,19 @@ class PluginInstallManager(
             val verifiedPropId = withContext(Dispatchers.IO) {
                 verifyZipArchive(tempZip, isRussian)
             }
+            val expectedPropId = (
+                (item.source as? PluginSource.BundledAsset)
+                    ?.detectedModulePropId
+                    ?.takeIf { it.isNotBlank() }
+                    ?: item.moduleId
+                ).trim()
+
+            if (!verifiedPropId.equals(expectedPropId, ignoreCase = true)) {
+                error(
+                    if (isRussian) "ID архива ($verifiedPropId) не совпадает с ожидаемым ID ($expectedPropId)."
+                    else "Archive ID ($verifiedPropId) does not match the expected ID ($expectedPropId)."
+                )
+            }
 
             // Повторная проверка непосредственно перед установкой.
             if (!shell.isRootAvailable()) {
@@ -175,6 +188,7 @@ class PluginInstallManager(
         val rawSize = runCatching {
             context.assets.openFd("plugins/$assetFileName").use { it.length }
         }.getOrDefault(knownSizeBytes)
+        ensureArchiveCanStart(targetFile, rawSize)
 
         val buffer = ByteArray(BUFFER_SIZE)
         val startTimeNs = System.nanoTime()
@@ -186,6 +200,7 @@ class PluginInstallManager(
                 while (true) {
                     val read = input.read(buffer)
                     if (read < 0) break
+                    ensureArchiveWriteAllowed(targetFile, bytesCopied, read.toLong())
                     output.write(buffer, 0, read)
                     bytesCopied += read
 
@@ -247,6 +262,7 @@ class PluginInstallManager(
             }
             val body = response.body ?: throw IOException("Empty response body")
             val totalBytes = body.contentLength()
+            ensureArchiveCanStart(targetFile, totalBytes)
             val buffer = ByteArray(BUFFER_SIZE)
             val startTimeNs = System.nanoTime()
             var bytesReadTotal = 0L
@@ -257,6 +273,7 @@ class PluginInstallManager(
                     while (true) {
                         val read = input.read(buffer)
                         if (read < 0) break
+                        ensureArchiveWriteAllowed(targetFile, bytesReadTotal, read.toLong())
                         output.write(buffer, 0, read)
                         bytesReadTotal += read
 
@@ -292,6 +309,31 @@ class PluginInstallManager(
      * Проверяет .zip архив на Zip Slip (наличие `../` или абсолютных путей)
      * и наличие корректного файла `module.prop` в корне архива.
      */
+    private fun ensureArchiveCanStart(targetFile: File, expectedBytes: Long) {
+        if (expectedBytes > MAX_ARCHIVE_BYTES) {
+            throw IOException("ZIP archive exceeds the 200 MB limit.")
+        }
+        val required = expectedBytes.coerceAtLeast(1L)
+        val available = targetFile.parentFile?.usableSpace ?: 0L
+        if (available < required) {
+            throw IOException("Not enough free space for the ZIP archive.")
+        }
+    }
+
+    private fun ensureArchiveWriteAllowed(
+        targetFile: File,
+        currentBytes: Long,
+        nextBytes: Long
+    ) {
+        if (nextBytes < 0L || currentBytes > MAX_ARCHIVE_BYTES - nextBytes) {
+            throw IOException("ZIP archive exceeds the 200 MB limit.")
+        }
+        val available = targetFile.parentFile?.usableSpace ?: 0L
+        if (available < nextBytes) {
+            throw IOException("Not enough free space while writing the ZIP archive.")
+        }
+    }
+
     private suspend fun verifyZipArchive(zipFile: File, isRussian: Boolean): String {
         fun fail(ru: String, en: String): Nothing =
             error(if (isRussian) ru else en)
@@ -452,6 +494,7 @@ class PluginInstallManager(
 
     companion object {
         private const val BUFFER_SIZE = 16 * 1024
+        private const val MAX_ARCHIVE_BYTES = 200L * 1024L * 1024L
         private val SAFE_MODULE_ID_REGEX = Regex("^[a-zA-Z][a-zA-Z0-9._-]+$")
 
         fun parseModuleProp(raw: String): Map<String, String> {
