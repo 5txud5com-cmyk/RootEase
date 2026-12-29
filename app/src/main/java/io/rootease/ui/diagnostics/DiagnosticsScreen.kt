@@ -14,12 +14,17 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +47,7 @@ fun DiagnosticsScreen(
 ) {
     val snapshot by container.diagnostics.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
+    var helpItem by remember { mutableStateOf<ReadinessCheckItem?>(null) }
 
     if (snapshot == null) {
         Column(
@@ -213,6 +219,12 @@ fun DiagnosticsScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    OutlinedButton(
+                        onClick = { helpItem = item },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(if (isRussian) "Как исправить? / Подробнее" else "How to fix? / Learn more")
+                    }
                     if (item.canQuickFix && item.id == "adb") {
                         Spacer(modifier = Modifier.height(10.dp))
                         Button(
@@ -244,5 +256,101 @@ fun DiagnosticsScreen(
                 Text(stringResource(R.string.action_refresh))
             }
         }
+    }
+
+    helpItem?.let { help ->
+        AlertDialog(
+            onDismissRequest = { helpItem = null },
+            title = {
+                Text(if (isRussian) "Как исправить: ${help.title}" else "Help: ${help.title}")
+            },
+            text = {
+                Text(diagnosticHelpText(help, isRussian))
+            },
+            confirmButton = {
+                TextButton(onClick = { helpItem = null }) {
+                    Text(if (isRussian) "Понятно" else "Got it")
+                }
+            }
+        )
+    }
+}
+
+private fun diagnosticHelpText(
+    item: ReadinessCheckItem,
+    isRussian: Boolean
+): String {
+    return when (item.id) {
+        "root" -> if (isRussian) {
+            if (item.status == CheckStatus.PASS) {
+                "Root-доступ обнаружен. Если он перестанет работать, открой Root-менеджер, найди RootEase и проверь выданное разрешение."
+            } else {
+                "Root-доступ не обнаружен. Открой KernelSU Next, Magisk или APatch, найди RootEase в списке приложений и выдай ему root-доступ. Вернись сюда и нажми «Проверить снова»."
+            }
+        } else {
+            if (item.status == CheckStatus.PASS) {
+                "Root access is detected. If it stops working, open your root manager and check RootEase permissions."
+            } else {
+                "Open KernelSU Next, Magisk or APatch, find RootEase in the app list and grant root access. Return here and check again."
+            }
+        }
+
+        "zygisk" -> if (isRussian) {
+            if (item.status == CheckStatus.PASS) {
+                "Zygisk или совместимая реализация активна. Если модули работают неправильно, проверь состояние механизма в настройках Root-менеджера."
+            } else {
+                "Zygisk или совместимая реализация не обнаружена как активная. Открой настройки Root-менеджера и проверь, поддерживается ли и включён ли нужный механизм. После изменения может потребоваться перезагрузка."
+            }
+        } else {
+            if (item.status == CheckStatus.PASS) {
+                "Zygisk or a compatible implementation is active. Check its state in your root manager if modules do not work correctly."
+            } else {
+                "Check whether Zygisk or a compatible implementation is supported and enabled in your root manager. A reboot may be required."
+            }
+        }
+
+        "shamiko_denylist" -> if (isRussian) {
+            if (item.status == CheckStatus.FAIL) {
+                "Обнаружен конфликт: Shamiko установлен, а Enforce DenyList включён. Открой настройки Magisk и отключи Enforce DenyList, если этого требует твоя версия Shamiko. Затем перезагрузи устройство и повтори проверку."
+            } else {
+                "Конфликт не обнаружен: Enforce DenyList выключен. Проверь совместимость установленных версий Shamiko и Magisk."
+            }
+        } else {
+            if (item.status == CheckStatus.FAIL) {
+                "Shamiko is installed while Enforce DenyList is enabled. Open Magisk settings and disable Enforce DenyList if required by your Shamiko version. Reboot and check again."
+            } else {
+                "No conflict detected. Enforce DenyList is disabled. Check Shamiko and Magisk version compatibility."
+            }
+        }
+
+        "adb" -> if (isRussian) {
+            if (item.status == CheckStatus.FAIL) {
+                "Отладка по USB включена. Некоторые банковские приложения могут ограничивать работу при включённой отладке. Если ADB не нужен, нажми «Отключить ADB». Если используешь его для разработки, можешь оставить включённым."
+            } else {
+                "Отладка по USB отключена. При необходимости её можно включить в параметрах разработчика Android."
+            }
+        } else {
+            if (item.status == CheckStatus.FAIL) {
+                "USB debugging is enabled. Some banking apps may restrict operation while it is enabled. Disable it if you do not need ADB."
+            } else {
+                "USB debugging is disabled. You can enable it in Android Developer options when needed."
+            }
+        }
+
+        "traces" -> if (isRussian) {
+            if (item.status == CheckStatus.WARNING) {
+                "Обнаружены видимые пакеты Root-менеджеров: ${item.detail}. Само обнаружение не означает неисправность. Некоторые приложения могут проверять наличие таких пакетов. Не удаляй Root-менеджер без необходимости."
+            } else {
+                "Другие видимые Root-менеджеры не обнаружены. Это не гарантирует, что все приложения будут считать устройство чистым."
+            }
+        } else {
+            if (item.status == CheckStatus.WARNING) {
+                "Visible root manager packages were detected: ${item.detail}. This is not necessarily an error. Some apps may check for these packages. Do not remove your root manager unnecessarily."
+            } else {
+                "No other visible root managers were detected. This does not guarantee that every app will consider the device clean."
+            }
+        }
+
+        else -> item.detail
     }
 }
