@@ -6,9 +6,8 @@
 
 | Имя файла в `assets/plugins/` | `id` в `module.prop` | Назначение |
 |---|---|---|
-| `Zygisk-Next.zip` | `zygisksu` | Zygisk Next (Dr-TSNG) |
 | `ReZygisk.zip` | `rezygisk` | ReZygisk (PerformanC) |
 | `PlayIntegrityFix.zip` | `playintegrityfix` | Play Integrity Fix / Fork |
-| `Shamiko.zip` | `zygisk_shamiko` | Shamiko (LSPosed) |
-| `TrickyStore.zip` | `tricky_store` | TrickyStore (5ec1cff) |
 | `Zygisk-Assistant.zip` | `zygisk-assistant` | Zygisk Assistant (snake-4) |
+
+Zygisk Next, TrickyStore и Shamiko сюда не добавлять: в приложении только ссылки на них (см. docs/THIRD_PARTY.md).

@@ -52,7 +52,8 @@ jobs:
               echo "ERROR: A signed Release APK is required for version tags."
               exit 1
             fi
-            ./gradlew assembleDebug --stacktrace
+            # release без секретов подписан отладочным ключом: только для проверки сжатия R8
+            ./gradlew assembleDebug assembleRelease --stacktrace
           else
             echo "ERROR: Signing secrets are incomplete. Configure all four secrets or none."
             exit 1

@@ -12,8 +12,8 @@
         "en": "Standalone implementation of the Zygisk API for Magisk, KernelSU, and APatch. Provides the Zygisk environment for compatible modules."
       },
       "installTip": {
-        "ru": "Используйте только один провайдер Zygisk. Перед установкой отключите встроенный Zygisk Magisk и удалите другие Zygisk-провайдеры.",
-        "en": "Use only one Zygisk provider. Disable Magisk's built-in Zygisk and remove other Zygisk providers before installation."
+        "ru": "Используйте только один провайдер Zygisk. Перед установкой отключите встроенный Zygisk Magisk и удалите другие Zygisk-провайдеры. Скачайте zip с официальной страницы и установите в root-менеджере: Модули → Установить из хранилища.",
+        "en": "Use only one Zygisk provider. Disable Magisk's built-in Zygisk and remove other Zygisk providers before installation. Download the zip from the official page and install it in your root manager: Modules → Install from storage."
       },
       "supportedRoots": [
         "MAGISK",
@@ -31,7 +31,7 @@
         "x86"
       ],
       "minAndroidSdk": 29,
-      "officialRepoUrl": "https://github.com/Dr-TSNG/ZygiskNext",
+      "officialRepoUrl": "https://github.com/Dr-TSNG/ZygiskNext/releases",
       "releasesApiUrl": "https://api.github.com/repos/Dr-TSNG/ZygiskNext/releases/latest",
       "recommended": true
     },
@@ -45,8 +45,8 @@
         "en": "An additional module for managing the visibility of the root environment and Zygisk injections in supported configurations."
       },
       "installTip": {
-        "ru": "Требует совместимую конфигурацию Magisk и Zygisk. Совместимость зависит от версии root-менеджера и модуля; не гарантирует работу сторонних приложений.",
-        "en": "Requires a compatible Magisk and Zygisk configuration. Compatibility depends on root-manager and module versions; it does not guarantee third-party app behavior."
+        "ru": "Требует совместимую конфигурацию Magisk и Zygisk. Совместимость зависит от версии root-менеджера и модуля; не гарантирует работу сторонних приложений. Скачайте zip с официальной страницы и установите в root-менеджере: Модули → Установить из хранилища.",
+        "en": "Requires a compatible Magisk and Zygisk configuration. Compatibility depends on root-manager and module versions; it does not guarantee third-party app behavior. Download the zip from the official page and install it in your root manager: Modules → Install from storage."
       },
       "supportedRoots": [
         "MAGISK"
@@ -108,8 +108,8 @@
         "en": "A module related to Android Keystore key attestation handling. Compatibility and results depend on the device and configuration."
       },
       "installTip": {
-        "ru": "Перед установкой проверьте требования и документацию проекта для вашей версии Android и root-менеджера. Не гарантирует определённый результат аттестации.",
-        "en": "Check the project's requirements and documentation for your Android and root-manager versions before installing. It does not guarantee a particular attestation result."
+        "ru": "Перед установкой проверьте требования и документацию проекта для вашей версии Android и root-менеджера. Не гарантирует определённый результат аттестации. Скачайте zip с официальной страницы и установите в root-менеджере: Модули → Установить из хранилища.",
+        "en": "Check the project's requirements and documentation for your Android and root-manager versions before installing. It does not guarantee a particular attestation result. Download the zip from the official page and install it in your root manager: Modules → Install from storage."
       },
       "supportedRoots": [
         "MAGISK",
@@ -126,7 +126,7 @@
         "x86_64"
       ],
       "minAndroidSdk": 29,
-      "officialRepoUrl": "https://github.com/beakthoven/TrickyStore",
+      "officialRepoUrl": "https://github.com/5ec1cff/TrickyStore/releases",
       "releasesApiUrl": null,
       "recommended": false
     },
@@ -225,6 +225,40 @@
       "minAndroidSdk": 26,
       "officialRepoUrl": "https://github.com/Magisk-Modules-Repo/CloudflareDNS4Magisk",
       "releasesApiUrl": null,
+      "recommended": false
+    },
+    {
+      "id": "YetAnotherBootloopProtector",
+      "name": "Yet Another Bootloop Protector",
+      "author": "rhythmcache",
+      "category": "safety",
+      "summary": {
+        "ru": "Защита от бутлупа: если телефон не может загрузиться из-за модуля, отключает модули. Помогает не во всех случаях.",
+        "en": "Bootloop protection: disables modules if the phone fails to boot because of one. It does not help in every case."
+      },
+      "installTip": {
+        "ru": "Сначала сделайте резервную копию. Во время установки не трогайте экран и кнопки около 15 секунд: мониторинг SystemUI останется выключенным. Не спасёт, если модуль ломает загрузку на раннем этапе или изменяет системные разделы.",
+        "en": "Make a backup first. Do not touch the screen or keys for about 15 seconds during installation: SystemUI monitoring stays off. It cannot help if a module breaks early boot or modifies system partitions."
+      },
+      "supportedRoots": [
+        "MAGISK",
+        "KERNELSU",
+        "KERNELSU_NEXT",
+        "APATCH"
+      ],
+      "requiresZygisk": false,
+      "providesZygisk": false,
+      "incompatibleWith": [],
+      "supportedAbis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64",
+        "x86"
+      ],
+      "minAndroidSdk": 26,
+      "officialRepoUrl": "https://github.com/Magisk-Modules-Alt-Repo/YetAnotherBootloopProtector",
+      "releasesApiUrl": null,
+      "downloadUrl": "https://github.com/Magisk-Modules-Alt-Repo/YetAnotherBootloopProtector/releases/download/v8.152-35f37db/YetAnotherBootloopProtector-152-v8.152-35f37db.zip",
       "recommended": false
     }
   ]

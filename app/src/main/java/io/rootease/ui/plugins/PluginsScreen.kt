@@ -50,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -107,7 +108,6 @@ fun PluginsScreen(
                 val meta = catalogModules.firstOrNull { it.id == plugin.moduleId }
 
                 meta != null &&
-                    plugin.source !is PluginSource.InfoOnly &&
                     currentSnapshot?.rootInfo?.isRootGranted == true &&
                     manager != null &&
                     manager.name != "UNKNOWN" &&
@@ -193,6 +193,7 @@ fun PluginsScreen(
                 pluginsViewModel.evaluateCompatibility(plugin, isRussian)
             }
             PluginItemCard(
+                pageUrl = catalogModules.firstOrNull { it.id == plugin.moduleId }?.officialRepoUrl,
                 plugin = plugin,
                 compatibility = compatibility,
                 isRussian = isRussian,
@@ -295,9 +296,13 @@ private fun PluginItemCard(
     plugin: PluginCatalogItem,
     compatibility: CompatibilityResult,
     isRussian: Boolean,
+    pageUrl: String?,
     onInstallClick: () -> Unit
 ) {
     val statusPalette = LocalStatusPalette.current
+    val uriHandler = LocalUriHandler.current
+    // Архива в приложении нет: показываем ссылку на официальную страницу
+    val linkOnly = plugin.source is PluginSource.InfoOnly && !plugin.isInstalled
 
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -330,6 +335,10 @@ private fun PluginItemCard(
                         text = if (isRussian) "УСТАНОВЛЕНО" else "INSTALLED",
                         status = CheckStatus.PASS
                     )
+                    linkOnly -> StatusBadge(
+                        text = if (isRussian) "ПО ССЫЛКЕ" else "BY LINK",
+                        status = CheckStatus.WARNING
+                    )
                     compatibility.isBlocked -> StatusBadge(
                         text = if (isRussian) "ЗАБЛОКИРОВАНО" else "BLOCKED",
                         status = CheckStatus.FAIL
@@ -352,7 +361,7 @@ private fun PluginItemCard(
                 is PluginSource.BundledAsset -> (if (isRussian) "Встроен: " else "Bundled: ") +
                     "${src.assetFileName} (${PluginInstallManager.formatBytes(src.sizeBytes)})"
                 is PluginSource.RemoteUrl -> if (isRussian) "Загрузка по сети (URL)" else "Remote download (URL)"
-                is PluginSource.InfoOnly -> if (isRussian) "Справочная запись" else "Catalog entry"
+                is PluginSource.InfoOnly -> if (isRussian) "Скачать с официальной страницы" else "Download from the official page"
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
@@ -389,7 +398,7 @@ private fun PluginItemCard(
             }
 
             // Точные причины блокировки
-            if (!plugin.isInstalled && compatibility.isBlocked) {
+            if (!plugin.isInstalled && !linkOnly && compatibility.isBlocked) {
                 Spacer(modifier = Modifier.height(10.dp))
                 Column(
                     modifier = Modifier
@@ -419,7 +428,7 @@ private fun PluginItemCard(
             }
 
             // Предупреждения совместимости (например, Magisk Built-in Zygisk)
-            if (!plugin.isInstalled && compatibility.hasWarnings) {
+            if (!plugin.isInstalled && !linkOnly && compatibility.hasWarnings) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Column(
                     modifier = Modifier
@@ -450,7 +459,14 @@ private fun PluginItemCard(
 
             Spacer(modifier = Modifier.height(12.dp))
             val canInstallSource = plugin.source !is PluginSource.InfoOnly
-            Button(
+            if (linkOnly && pageUrl != null) {
+                Button(
+                    onClick = { runCatching { uriHandler.openUri(pageUrl) } },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(if (isRussian) "Открыть официальную страницу" else "Open official page")
+                }
+            } else Button(
                 onClick = onInstallClick,
                 enabled = !plugin.isInstalled && canInstallSource && !compatibility.isBlocked,
                 modifier = Modifier.fillMaxWidth()

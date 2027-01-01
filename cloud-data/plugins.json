@@ -12,8 +12,8 @@
         "en": "Standalone Zygisk API implementation for Magisk, KernelSU, and APatch. Required to run Zygisk modules on KSU/APatch."
       },
       "installTip": {
-        "ru": "Не устанавливайте одновременно с ReZygisk или встроенным Zygisk в Magisk — предварительно отключите встроенный Zygisk!",
-        "en": "Do not run alongside ReZygisk or Magisk built-in Zygisk — disable Magisk's built-in Zygisk first!"
+        "ru": "Не устанавливайте одновременно с ReZygisk или встроенным Zygisk в Magisk — предварительно отключите встроенный Zygisk! Скачайте zip с официальной страницы и установите в root-менеджере: Модули → Установить из хранилища.",
+        "en": "Do not run alongside ReZygisk or Magisk built-in Zygisk — disable Magisk's built-in Zygisk first! Download the zip from the official page and install it in your root manager: Modules → Install from storage."
       },
       "supportedRoots": ["MAGISK", "KERNELSU", "KERNELSU_NEXT", "APATCH"],
       "requiresZygisk": false,
@@ -21,7 +21,7 @@
       "incompatibleWith": ["rezygisk"],
       "supportedAbis": ["arm64-v8a", "armeabi-v7a", "x86_64", "x86"],
       "minAndroidSdk": 29,
-      "officialRepoUrl": "https://github.com/Dr-TSNG/ZygiskNext",
+      "officialRepoUrl": "https://github.com/Dr-TSNG/ZygiskNext/releases",
       "releasesApiUrl": "https://api.github.com/repos/Dr-TSNG/ZygiskNext/releases/latest",
       "recommended": true
     },
@@ -81,8 +81,8 @@
         "en": "Hides Root and Zygisk injections from targeted apps in the exclusion list. Essential for most banking apps."
       },
       "installTip": {
-        "ru": "На Magisk: включите DenyList, добавьте банки, но ВЫКЛЮЧИТЕ переключатель «Принудительный DenyList» (Enforce DenyList).",
-        "en": "On Magisk: enable DenyList, add target banks, but TURN OFF 'Enforce DenyList' toggle so Shamiko works properly."
+        "ru": "На Magisk: включите DenyList, добавьте банки, но ВЫКЛЮЧИТЕ переключатель «Принудительный DenyList» (Enforce DenyList). Скачайте zip с официальной страницы и установите в root-менеджере: Модули → Установить из хранилища.",
+        "en": "On Magisk: enable DenyList, add target banks, but TURN OFF 'Enforce DenyList' toggle so Shamiko works properly. Download the zip from the official page and install it in your root manager: Modules → Install from storage."
       },
       "supportedRoots": ["MAGISK", "KERNELSU", "KERNELSU_NEXT", "APATCH"],
       "requiresZygisk": true,
@@ -104,8 +104,8 @@
         "en": "Modifies Android Keystore hardware key attestation certificate chain to help pass MEETS_STRONG_INTEGRITY."
       },
       "installTip": {
-        "ru": "Работает совместно с Play Integrity Fix и валидным keybox.xml. После установки настройте список пакетов в /data/adb/tricky_store/target.txt.",
-        "en": "Works alongside Play Integrity Fix and a valid keybox.xml. Configure target packages in /data/adb/tricky_store/target.txt after flashing."
+        "ru": "Работает совместно с Play Integrity Fix и валидным keybox.xml. После установки настройте список пакетов в /data/adb/tricky_store/target.txt. Скачайте zip с официальной страницы и установите в root-менеджере: Модули → Установить из хранилища.",
+        "en": "Works alongside Play Integrity Fix and a valid keybox.xml. Configure target packages in /data/adb/tricky_store/target.txt after flashing. Download the zip from the official page and install it in your root manager: Modules → Install from storage."
       },
       "supportedRoots": ["MAGISK", "KERNELSU", "KERNELSU_NEXT", "APATCH"],
       "requiresZygisk": false,
@@ -113,7 +113,7 @@
       "incompatibleWith": [],
       "supportedAbis": ["arm64-v8a", "armeabi-v7a", "x86_64"],
       "minAndroidSdk": 29,
-      "officialRepoUrl": "https://github.com/beakthoven/TrickyStore",
+      "officialRepoUrl": "https://github.com/5ec1cff/TrickyStore/releases",
       "releasesApiUrl": null,
       "recommended": false
     },
@@ -184,6 +184,40 @@
       "minAndroidSdk": 29,
       "officialRepoUrl": "https://github.com/frknkrc44/HMA-OSS",
       "releasesApiUrl": "https://api.github.com/repos/frknkrc44/HMA-OSS/releases/latest",
+      "recommended": false
+    },
+    {
+      "id": "YetAnotherBootloopProtector",
+      "name": "Yet Another Bootloop Protector",
+      "author": "rhythmcache",
+      "category": "safety",
+      "summary": {
+        "ru": "Защита от бутлупа: если телефон не может загрузиться из-за модуля, отключает модули. Помогает не во всех случаях.",
+        "en": "Bootloop protection: disables modules if the phone fails to boot because of one. It does not help in every case."
+      },
+      "installTip": {
+        "ru": "Сначала сделайте резервную копию. Во время установки не трогайте экран и кнопки около 15 секунд: мониторинг SystemUI останется выключенным. Не спасёт, если модуль ломает загрузку на раннем этапе или изменяет системные разделы.",
+        "en": "Make a backup first. Do not touch the screen or keys for about 15 seconds during installation: SystemUI monitoring stays off. It cannot help if a module breaks early boot or modifies system partitions."
+      },
+      "supportedRoots": [
+        "MAGISK",
+        "KERNELSU",
+        "KERNELSU_NEXT",
+        "APATCH"
+      ],
+      "requiresZygisk": false,
+      "providesZygisk": false,
+      "incompatibleWith": [],
+      "supportedAbis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64",
+        "x86"
+      ],
+      "minAndroidSdk": 26,
+      "officialRepoUrl": "https://github.com/Magisk-Modules-Alt-Repo/YetAnotherBootloopProtector",
+      "releasesApiUrl": null,
+      "downloadUrl": "https://github.com/Magisk-Modules-Alt-Repo/YetAnotherBootloopProtector/releases/download/v8.152-35f37db/YetAnotherBootloopProtector-152-v8.152-35f37db.zip",
       "recommended": false
     }
   ]

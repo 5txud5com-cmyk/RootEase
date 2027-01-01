@@ -9,5 +9,6 @@ captures/
 *.apk
 *.aab
 *.keystore
+*.jks
 worker/node_modules/
 worker/.wrangler/
