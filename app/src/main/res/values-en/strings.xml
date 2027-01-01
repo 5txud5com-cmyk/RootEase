@@ -50,12 +50,12 @@
     <string name="plugins_emergency_desc">Creates disable flags in /data/adb/modules/* to recover from bootloops</string>
 
     <!-- Tools Module -->
-    <string name="tools_title">Play Integrity &amp; Utilities</string>
-    <string name="tools_subtitle">BASIC / DEVICE / STRONG verdicts, OTA updates, and shareable report</string>
-    <string name="tools_play_integrity">Play Integrity API Checker</string>
+    <string name="tools_title">Tools</string>
+    <string name="tools_subtitle">Useful actions, explained simply</string>
+    <string name="tools_play_integrity">Google check (Play Integrity)</string>
     <string name="tools_run_check">Run Integrity Check</string>
-    <string name="tools_share_report">Share Readiness Report Card</string>
-    <string name="tools_cloud_sync">Update Cloud Bases (banks.json &amp; plugins.json)</string>
+    <string name="tools_share_report">Phone report</string>
+    <string name="tools_cloud_sync">Bank and module list</string>
 
     <!-- Reboot Menu -->
     <string name="reboot_sheet_title">Advanced Reboot</string>

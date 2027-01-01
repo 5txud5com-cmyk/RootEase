@@ -1,5 +1,7 @@
 package io.rootease.di
 
+import io.rootease.core.recovery.RestorePlan
+import io.rootease.core.recovery.applyRestore
 import android.content.Context
 import android.util.Log
 import io.rootease.core.data.BundledPluginZip
@@ -411,6 +413,7 @@ class AppContainer(context: Context) {
         val result = cloudRepository.syncFromCloud()
         _cloudStatus.value = result
         refreshCatalogsLocal()
+        _cloudStatus.value = _cloudStatus.value.copy(lastError = result.lastError)
     }
 
     private suspend fun rootAccessError(): ShellResult? {
@@ -467,6 +470,14 @@ class AppContainer(context: Context) {
             refresh = ::refreshDiagnostics,
             strategyFor = { RootStrategy(shell, it) }
         )
+
+    /** null, если нет Root; иначе список модулей, которые переключить не удалось. */
+    suspend fun restoreModules(plan: RestorePlan): List<String>? {
+        if (rootAccessError() != null) return null
+        val failed = applyRestore(plan, shell)
+        refreshDiagnostics()
+        return failed
+    }
 
     suspend fun disableAllModulesEmergency(): ShellResult {
         rootAccessError()?.let { return it }

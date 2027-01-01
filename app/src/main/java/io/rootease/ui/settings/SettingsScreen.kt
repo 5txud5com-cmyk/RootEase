@@ -1,5 +1,6 @@
 package io.rootease.ui.settings
 
+import io.rootease.ui.components.OnboardingDialog
 import io.rootease.core.diagnostics.compareChecks
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -40,6 +41,7 @@ fun SettingsScreen(
         mutableStateOf(container.themePreferences.loadHistoryEnabled())
     }
     var showClearDialog by remember { mutableStateOf(false) }
+    var showGuide by remember { mutableStateOf(false) }
     var historyCount by remember {
         mutableStateOf(container.diagnosticsHistoryStore.load().size)
     }
@@ -58,6 +60,18 @@ fun SettingsScreen(
         Text(
             text = if (isRussian) "Настройки RootEase" else "RootEase settings",
             style = MaterialTheme.typography.headlineSmall
+        )
+
+        HorizontalDivider()
+
+        OutlinedButton(onClick = { showGuide = true }) {
+            Text(if (isRussian) "Обучение для новичков" else "Beginner guide")
+        }
+
+        RecoverySection(
+            container = container,
+            isRussian = isRussian,
+            onHistoryEnabledRestored = { historyEnabled = it }
         )
 
         HorizontalDivider()
@@ -175,6 +189,10 @@ fun SettingsScreen(
                 HorizontalDivider()
             }
         }
+    }
+
+    if (showGuide) {
+        OnboardingDialog(isRussian = isRussian, onFinish = { showGuide = false })
     }
 
     if (showClearDialog) {

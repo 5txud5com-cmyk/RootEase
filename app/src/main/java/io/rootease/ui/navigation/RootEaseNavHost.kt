@@ -1,5 +1,6 @@
 package io.rootease.ui.navigation
 
+import io.rootease.ui.components.OnboardingDialog
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BrightnessAuto
@@ -38,6 +39,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import io.rootease.di.RootAuthorizationState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
@@ -84,6 +87,9 @@ fun RootEaseNavHost(
 
     var showRebootSheet by remember { mutableStateOf(false) }
     var showThemeMenu by remember { mutableStateOf(false) }
+    var showOnboarding by remember {
+        mutableStateOf(!container.themePreferences.loadOnboardingDone())
+    }
 
     val isSamsung = isSamsungDevice()
 
@@ -196,7 +202,16 @@ fun RootEaseNavHost(
                                 contentDescription = stringResource(destination.labelRes)
                             )
                         },
-                        label = { Text(stringResource(destination.labelRes)) }
+                        label = {
+                            // Пять вкладок: фиксированный размер в dp, чтобы слова не переносились
+                            Text(
+                                text = stringResource(destination.labelRes),
+                                fontSize = with(LocalDensity.current) { 10.dp.toSp() },
+                                letterSpacing = 0.sp,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
                     )
                 }
             }
@@ -242,6 +257,16 @@ fun RootEaseNavHost(
                 )
             }
         }
+    }
+
+    if (showOnboarding) {
+        OnboardingDialog(
+            isRussian = isRussian,
+            onFinish = {
+                container.themePreferences.saveOnboardingDone()
+                showOnboarding = false
+            }
+        )
     }
 
     if (showRebootSheet) {

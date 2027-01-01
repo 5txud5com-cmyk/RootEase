@@ -50,12 +50,12 @@
     <string name="plugins_emergency_desc">Создаёт флаг disable в /data/adb/modules/* для выхода из бутлупа</string>
 
     <!-- Модуль утилит -->
-    <string name="tools_title">Play Integrity и утилиты</string>
-    <string name="tools_subtitle">Проверка BASIC / DEVICE / STRONG, OTA и карточка отчёта</string>
-    <string name="tools_play_integrity">Play Integrity API Checker</string>
+    <string name="tools_title">Утилиты</string>
+    <string name="tools_subtitle">Полезные действия с простыми объяснениями</string>
+    <string name="tools_play_integrity">Проверка Google (Play Integrity)</string>
     <string name="tools_run_check">Запустить проверку</string>
-    <string name="tools_share_report">Поделиться карточкой отчёта</string>
-    <string name="tools_cloud_sync">Обновить облачные базы (banks.json и plugins.json)</string>
+    <string name="tools_share_report">Отчёт о телефоне</string>
+    <string name="tools_cloud_sync">Список банков и модулей</string>
 
     <!-- Меню перезагрузки -->
     <string name="reboot_sheet_title">Расширенная перезагрузка</string>

@@ -36,6 +36,8 @@ import io.rootease.R
 import io.rootease.core.model.CheckStatus
 import io.rootease.core.model.ReadinessCheckItem
 import io.rootease.core.root.RootManagerType
+import io.rootease.core.diagnostics.FixAction
+import io.rootease.core.diagnostics.buildFixPlan
 import io.rootease.core.diagnostics.buildReadinessChecklist
 import io.rootease.di.AppContainer
 import io.rootease.ui.components.StatusBadge
@@ -54,6 +56,7 @@ fun DiagnosticsScreen(
     // Состояние живёт на уровне экрана: карточка в LazyColumn может уходить из композиции
     var pendingDenylist by remember { mutableStateOf<Boolean?>(null) }
     var denylistBusy by remember { mutableStateOf(false) }
+    var confirmAdbOff by remember { mutableStateOf(false) }
 
     if (snapshot == null) {
         Column(
@@ -128,6 +131,29 @@ fun DiagnosticsScreen(
             }
         }
 
+        item {
+            SmartFixCard(
+                fixes = buildFixPlan(checklist, data, isRussian),
+                isRussian = isRussian,
+                busy = denylistBusy,
+                onFix = { action ->
+                    when (action) {
+                        FixAction.DISABLE_ADB -> confirmAdbOff = true
+                        FixAction.DISABLE_DENYLIST -> pendingDenylist = false
+                        FixAction.OPEN_ROOT_MANAGER -> {
+                            if (!openRootManager(context, data.rootInfo.manager)) {
+                                onMessage(
+                                    if (isRussian) "Не нашёл Root-приложение, открой его вручную"
+                                    else "Root app not found, open it manually"
+                                )
+                            }
+                        }
+                        FixAction.NONE -> Unit
+                    }
+                }
+            )
+        }
+
         if (data.rootInfo.manager == RootManagerType.MAGISK) {
             item {
                 EnforceDenylistCard(
@@ -175,20 +201,7 @@ fun DiagnosticsScreen(
                     }
                     if (item.canQuickFix && item.id == "adb") {
                         Spacer(modifier = Modifier.height(10.dp))
-                        Button(
-                            onClick = {
-                                scope.launch {
-                                    val res = container.disableUsbDebuggingQuickFix()
-                                    onMessage(
-                                        if (res.isSuccess) {
-                                            if (isRussian) "Отладка по USB отключена" else "USB Debugging disabled"
-                                        } else {
-                                            if (isRussian) "Не удалось отключить ADB" else "Failed to disable ADB"
-                                        }
-                                    )
-                                }
-                            }
-                        ) {
+                        Button(onClick = { confirmAdbOff = true }) {
                             Text(stringResource(R.string.diag_fix_disable_adb))
                         }
                     }
@@ -221,6 +234,41 @@ fun DiagnosticsScreen(
                     } finally {
                         denylistBusy = false
                     }
+                }
+            }
+        )
+    }
+
+    if (confirmAdbOff) {
+        AlertDialog(
+            onDismissRequest = { confirmAdbOff = false },
+            title = { Text(stringResource(R.string.diag_fix_disable_adb)) },
+            text = {
+                Text(
+                    if (isRussian) "Подключение отладки с компьютера перестанет работать. Включить обратно можно в настройках разработчика."
+                    else "Debugging from a computer will stop working. You can turn it back on in Developer options."
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmAdbOff = false
+                        scope.launch {
+                            val res = container.disableUsbDebuggingQuickFix()
+                            onMessage(
+                                if (res.isSuccess) {
+                                    if (isRussian) "Отладка по USB отключена" else "USB debugging disabled"
+                                } else {
+                                    if (isRussian) "Не удалось отключить отладку" else "Could not disable debugging"
+                                }
+                            )
+                        }
+                    }
+                ) { Text(stringResource(R.string.action_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmAdbOff = false }) {
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )

@@ -23,6 +23,12 @@ class ThemePreferences(context: Context) {
         prefs.edit().putBoolean(KEY_HISTORY_ENABLED, enabled).apply()
     }
 
+    fun loadOnboardingDone(): Boolean = prefs.getBoolean(KEY_ONBOARDING_DONE, false)
+
+    fun saveOnboardingDone() {
+        prefs.edit().putBoolean(KEY_ONBOARDING_DONE, true).apply()
+    }
+
     fun saveThemeMode(mode: ThemeMode) {
         prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
     }
@@ -30,6 +36,7 @@ class ThemePreferences(context: Context) {
     private companion object {
         const val PREFS_NAME = "rootease_prefs"
         const val KEY_THEME_MODE = "theme_mode"
+        const val KEY_ONBOARDING_DONE = "onboarding_done"
         const val KEY_HISTORY_ENABLED = "history_enabled"
     }
 }
