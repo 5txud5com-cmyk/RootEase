@@ -177,49 +177,39 @@ class RootDetector(
             (it.id.equals("zygisk_shamiko", true) || it.id.equals("shamiko", true)) && it.isEnabled
         }
 
-        val zygiskNext = modules.any { it.id.equals("zygisksu", true) && it.isEnabled }
-        if (zygiskNext) {
-            return ZygiskInfo(
-                implementation = ZygiskImplementation.ZYGISK_NEXT,
-                isActive = true,
-                hasShamikoInstalled = shamikoActive
-            )
+        // Состояние Enforce DenyList читается при любой реализации Zygisk
+        val denylist = if (manager == RootManagerType.MAGISK) {
+            shell.exec("magisk --sqlite \"SELECT value FROM settings WHERE key='denylist'\"")
+        } else {
+            null
         }
 
-        val reZygisk = modules.any { it.id.equals("rezygisk", true) && it.isEnabled }
-        if (reZygisk) {
-            return ZygiskInfo(
-                implementation = ZygiskImplementation.REZYGISK,
-                isActive = true,
-                hasShamikoInstalled = shamikoActive
-            )
+        fun info(implementation: ZygiskImplementation) = ZygiskInfo(
+            implementation = implementation,
+            isActive = implementation != ZygiskImplementation.NONE,
+            hasShamikoInstalled = shamikoActive,
+            isMagiskEnforceDenylistOn = denylist?.out?.any { it.trim() == "value=1" } == true,
+            isDenylistStateKnown = denylist?.isSuccess == true
+        )
+
+        if (modules.any { it.id.equals("zygisksu", true) && it.isEnabled }) {
+            return info(ZygiskImplementation.ZYGISK_NEXT)
+        }
+
+        if (modules.any { it.id.equals("rezygisk", true) && it.isEnabled }) {
+            return info(ZygiskImplementation.REZYGISK)
         }
 
         if (manager == RootManagerType.MAGISK) {
             val zygiskSetting = shell.exec(
                 "magisk --sqlite \"SELECT value FROM settings WHERE key='zygisk'\" 2>/dev/null || true"
             ).outputText
-            val enforceSetting = shell.exec(
-                "magisk --sqlite \"SELECT value FROM settings WHERE key='denylist'\" 2>/dev/null || true"
-            ).outputText
-
-            val builtinOn = zygiskSetting.contains("1")
-            val enforceOn = enforceSetting.contains("1")
-            if (builtinOn) {
-                return ZygiskInfo(
-                    implementation = ZygiskImplementation.MAGISK_BUILTIN,
-                    isActive = true,
-                    hasShamikoInstalled = shamikoActive,
-                    isMagiskEnforceDenylistOn = enforceOn
-                )
+            if (zygiskSetting.contains("value=1")) {
+                return info(ZygiskImplementation.MAGISK_BUILTIN)
             }
         }
 
-        return ZygiskInfo(
-            implementation = ZygiskImplementation.NONE,
-            isActive = false,
-            hasShamikoInstalled = shamikoActive
-        )
+        return info(ZygiskImplementation.NONE)
     }
 
     private fun detectVisibleRootTraces(): List<RootTrace> {

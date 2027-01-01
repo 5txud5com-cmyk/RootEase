@@ -28,11 +28,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.rootease.R
+import io.rootease.core.model.CheckStatus
 import io.rootease.core.model.ReadinessCheckItem
+import io.rootease.core.root.RootManagerType
 import io.rootease.core.diagnostics.buildReadinessChecklist
 import io.rootease.di.AppContainer
 import io.rootease.ui.components.StatusBadge
@@ -47,6 +50,10 @@ fun DiagnosticsScreen(
     val snapshot by container.diagnostics.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var helpItem by remember { mutableStateOf<ReadinessCheckItem?>(null) }
+    val context = LocalContext.current
+    // Состояние живёт на уровне экрана: карточка в LazyColumn может уходить из композиции
+    var pendingDenylist by remember { mutableStateOf<Boolean?>(null) }
+    var denylistBusy by remember { mutableStateOf(false) }
 
     if (snapshot == null) {
         Column(
@@ -118,6 +125,16 @@ fun DiagnosticsScreen(
             }
         }
 
+        if (data.rootInfo.manager == RootManagerType.MAGISK) {
+            item {
+                EnforceDenylistCard(
+                    zygisk = data.zygiskInfo,
+                    busy = denylistBusy,
+                    onToggleRequest = { pendingDenylist = it }
+                )
+            }
+        }
+
         item {
             Text(
                 text = stringResource(R.string.diag_checklist_title),
@@ -186,6 +203,26 @@ fun DiagnosticsScreen(
         }
     }
 
+    pendingDenylist?.let { enable ->
+        EnforceDenylistDialog(
+            enable = enable,
+            hasShamiko = data.zygiskInfo.hasShamikoInstalled,
+            onDismiss = { pendingDenylist = null },
+            onConfirm = {
+                pendingDenylist = null
+                denylistBusy = true
+                scope.launch {
+                    try {
+                        val result = container.setEnforceDenylist(enable)
+                        onMessage(denylistResultMessage(context, result, enable))
+                    } finally {
+                        denylistBusy = false
+                    }
+                }
+            }
+        )
+    }
+
     helpItem?.let { help ->
         AlertDialog(
             onDismissRequest = { helpItem = null },
@@ -237,7 +274,10 @@ private fun diagnosticHelpText(
             }
         }
 
-        "shamiko_denylist" -> if (isRussian) {
+        "shamiko_denylist" -> if (item.status == CheckStatus.WARNING) {
+            if (isRussian) "Состояние Enforce DenyList неизвестно. Проверь его в настройках Magisk."
+            else "The Enforce DenyList state is unknown. Check it in Magisk settings."
+        } else if (isRussian) {
             if (item.status == CheckStatus.FAIL) {
                 "Обнаружен конфликт: Shamiko установлен, а Enforce DenyList включён. Открой настройки Magisk и отключи Enforce DenyList, если этого требует твоя версия Shamiko. Затем перезагрузи устройство и повтори проверку."
             } else {

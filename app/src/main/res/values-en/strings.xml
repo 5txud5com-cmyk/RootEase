@@ -70,4 +70,20 @@
     <string name="action_cancel">Cancel</string>
     <string name="action_confirm">Confirm</string>
 <string name="nav_settings">Settings</string>
+
+    <!-- Enforce DenyList -->
+    <string name="denylist_title">Enforce DenyList (Magisk)</string>
+    <string name="denylist_state_on">Enforce DenyList is on</string>
+    <string name="denylist_state_off">Enforce DenyList is off</string>
+    <string name="denylist_state_unknown">Could not read the Enforce DenyList state</string>
+    <string name="denylist_enable">Turn on Enforce DenyList</string>
+    <string name="denylist_disable">Turn off Enforce DenyList</string>
+    <string name="denylist_confirm_enable">Magisk will revert its changes for apps on the DenyList. Zygisk must be enabled. Restarting apps or rebooting may be required.</string>
+    <string name="denylist_confirm_disable">Magisk will stop enforcing the DenyList, so listed apps may see Magisk changes. Restarting apps or rebooting may be required.</string>
+    <string name="denylist_shamiko_warning">Warning: Shamiko is installed. It works only while Enforce DenyList is off.</string>
+    <string name="denylist_error_no_root">Root access is unavailable</string>
+    <string name="denylist_error_not_magisk">This feature is available only with Magisk</string>
+    <string name="denylist_error_version">Magisk 24.0 or newer is required</string>
+    <string name="denylist_error_not_confirmed">The command ran, but the new state could not be confirmed</string>
+    <string name="denylist_error_command">Magisk error: %1$s</string>
 </resources>

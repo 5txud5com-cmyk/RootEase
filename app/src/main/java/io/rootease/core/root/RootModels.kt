@@ -28,7 +28,9 @@ data class ZygiskInfo(
     val implementation: ZygiskImplementation = ZygiskImplementation.NONE,
     val isActive: Boolean = false,
     val hasShamikoInstalled: Boolean = false,
-    val isMagiskEnforceDenylistOn: Boolean = false
+    val isMagiskEnforceDenylistOn: Boolean = false,
+    /** false, если состояние DenyList прочитать не удалось или это не Magisk. */
+    val isDenylistStateKnown: Boolean = false
 )
 
 data class InstalledModule(

@@ -41,14 +41,21 @@ fun buildReadinessChecklist(
             ReadinessCheckItem(
                 id = "shamiko_denylist",
                 title = if (isRussian) "Конфликт Shamiko + Enforce DenyList" else "Shamiko + Enforce DenyList",
-                detail = if (data.zygiskInfo.isMagiskEnforceDenylistOn) {
+                detail = if (!data.zygiskInfo.isDenylistStateKnown) {
+                    if (isRussian) "Не удалось прочитать состояние Enforce DenyList"
+                    else "Could not read the Enforce DenyList state"
+                } else if (data.zygiskInfo.isMagiskEnforceDenylistOn) {
                     if (isRussian) "Shamiko установлен, но Enforce DenyList ВКЛЮЧЁН — выключите Enforce DenyList!"
                     else "Shamiko is installed, but Enforce DenyList is ON — turn it OFF!"
                 } else {
                     if (isRussian) "Shamiko активен, Enforce DenyList корректно выключен"
                     else "Shamiko active, Enforce DenyList properly disabled"
                 },
-                status = if (data.zygiskInfo.isMagiskEnforceDenylistOn) CheckStatus.FAIL else CheckStatus.PASS
+                status = when {
+                    !data.zygiskInfo.isDenylistStateKnown -> CheckStatus.WARNING
+                    data.zygiskInfo.isMagiskEnforceDenylistOn -> CheckStatus.FAIL
+                    else -> CheckStatus.PASS
+                }
             )
         )
     }

@@ -15,6 +15,7 @@ import io.rootease.core.model.PluginModuleEntry
 import io.rootease.core.plugins.PluginCatalogItem
 import io.rootease.core.plugins.PluginInstallManager
 import io.rootease.core.plugins.PluginSource
+import io.rootease.core.root.DenylistToggleResult
 import io.rootease.core.root.DiagnosticsSnapshot
 import io.rootease.core.root.InstalledModule
 import io.rootease.core.root.LibSuShellExecutor
@@ -24,6 +25,7 @@ import io.rootease.core.root.RebootTarget
 import io.rootease.core.root.RootShellExecutor
 import io.rootease.core.root.RootStrategy
 import io.rootease.core.root.ShellResult
+import io.rootease.core.root.toggleEnforceDenylist
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -458,6 +460,13 @@ class AppContainer(context: Context) {
         refreshDiagnostics()
         return result
     }
+
+    suspend fun setEnforceDenylist(enabled: Boolean): DenylistToggleResult =
+        toggleEnforceDenylist(
+            enabled = enabled,
+            refresh = ::refreshDiagnostics,
+            strategyFor = { RootStrategy(shell, it) }
+        )
 
     suspend fun disableAllModulesEmergency(): ShellResult {
         rootAccessError()?.let { return it }

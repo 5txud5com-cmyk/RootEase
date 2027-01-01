@@ -70,4 +70,20 @@
     <string name="action_cancel">Отмена</string>
     <string name="action_confirm">Подтвердить</string>
 <string name="nav_settings">Настройки</string>
+
+    <!-- Enforce DenyList -->
+    <string name="denylist_title">Enforce DenyList (Magisk)</string>
+    <string name="denylist_state_on">Enforce DenyList включён</string>
+    <string name="denylist_state_off">Enforce DenyList выключен</string>
+    <string name="denylist_state_unknown">Состояние Enforce DenyList прочитать не удалось</string>
+    <string name="denylist_enable">Включить Enforce DenyList</string>
+    <string name="denylist_disable">Выключить Enforce DenyList</string>
+    <string name="denylist_confirm_enable">Magisk начнёт отменять свои изменения для приложений из DenyList. Для этого нужен включённый Zygisk. Может потребоваться перезапуск приложений или перезагрузка.</string>
+    <string name="denylist_confirm_disable">Magisk перестанет применять DenyList: приложения из списка смогут видеть изменения Magisk. Может потребоваться перезапуск приложений или перезагрузка.</string>
+    <string name="denylist_shamiko_warning">Внимание: установлен Shamiko. Он работает только при выключенном Enforce DenyList.</string>
+    <string name="denylist_error_no_root">Нет Root-доступа</string>
+    <string name="denylist_error_not_magisk">Функция доступна только в Magisk</string>
+    <string name="denylist_error_version">Нужен Magisk 24.0 или новее</string>
+    <string name="denylist_error_not_confirmed">Команда выполнена, но новое состояние не подтверждено</string>
+    <string name="denylist_error_command">Ошибка Magisk: %1$s</string>
 </resources>
