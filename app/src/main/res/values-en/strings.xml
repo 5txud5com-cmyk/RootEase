@@ -69,4 +69,5 @@
     <string name="reboot_confirm_message">Execute \"%1$s\" now? Unsaved work may be lost.</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_confirm">Confirm</string>
+<string name="nav_settings">Settings</string>
 </resources>

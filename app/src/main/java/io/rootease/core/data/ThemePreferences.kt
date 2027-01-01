@@ -15,6 +15,14 @@ class ThemePreferences(context: Context) {
         return runCatching { ThemeMode.valueOf(raw) }.getOrDefault(ThemeMode.SYSTEM)
     }
 
+    fun loadHistoryEnabled(): Boolean {
+        return prefs.getBoolean(KEY_HISTORY_ENABLED, true)
+    }
+
+    fun saveHistoryEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_HISTORY_ENABLED, enabled).apply()
+    }
+
     fun saveThemeMode(mode: ThemeMode) {
         prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
     }
@@ -22,5 +30,6 @@ class ThemePreferences(context: Context) {
     private companion object {
         const val PREFS_NAME = "rootease_prefs"
         const val KEY_THEME_MODE = "theme_mode"
+        const val KEY_HISTORY_ENABLED = "history_enabled"
     }
 }

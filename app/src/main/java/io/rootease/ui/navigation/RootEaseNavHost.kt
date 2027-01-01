@@ -53,6 +53,7 @@ import io.rootease.ui.diagnostics.DiagnosticsScreen
 import io.rootease.ui.plugins.PluginsScreen
 import io.rootease.ui.theme.ThemeMode
 import io.rootease.ui.tools.ToolsScreen
+import io.rootease.ui.settings.SettingsScreen
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -232,6 +233,12 @@ fun RootEaseNavHost(
                     container = container,
                     isRussian = isRussian,
                     onMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } }
+                )
+            }
+            composable(RootEaseDestination.SETTINGS.route) {
+                SettingsScreen(
+                    container = container,
+                    isRussian = isRussian
                 )
             }
         }

@@ -24,6 +24,10 @@ interface RootStrategy {
 
     /** Выполняет расширенную перезагрузку. */
     suspend fun reboot(target: RebootTarget): ShellResult
+
+    /** Включает или выключает Enforce DenyList (только Magisk). */
+    suspend fun setMagiskEnforceDenylist(enabled: Boolean): ShellResult =
+        ShellResult(-1, emptyList(), listOf("Enforce DenyList is supported only by Magisk"))
 }
 
 enum class RebootTarget(val shellCommand: String) {
@@ -74,6 +78,9 @@ class MagiskRootStrategy(
 
     override suspend fun reboot(target: RebootTarget): ShellResult =
         shell.exec(target.shellCommand)
+
+    override suspend fun setMagiskEnforceDenylist(enabled: Boolean): ShellResult =
+        shell.exec(if (enabled) "magisk --denylist enable" else "magisk --denylist disable")
 }
 
 class KernelSuRootStrategy(

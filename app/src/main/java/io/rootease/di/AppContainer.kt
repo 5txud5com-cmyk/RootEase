@@ -4,6 +4,9 @@ import android.content.Context
 import android.util.Log
 import io.rootease.core.data.BundledPluginZip
 import io.rootease.core.data.CloudRepository
+import io.rootease.core.data.DiagnosticsHistoryStore
+import io.rootease.R
+import io.rootease.core.diagnostics.buildReadinessChecklist
 import io.rootease.core.data.ThemePreferences
 import io.rootease.core.integrity.PlayIntegrityClient
 import io.rootease.core.model.BankAppEntry
@@ -49,6 +52,7 @@ class AppContainer(context: Context) {
     val playIntegrityClient: PlayIntegrityClient = PlayIntegrityClient(appContext)
     val pluginInstallManager: PluginInstallManager = PluginInstallManager(appContext, shell)
     val themePreferences: ThemePreferences = ThemePreferences(appContext)
+    val diagnosticsHistoryStore = DiagnosticsHistoryStore(appContext)
 
     private val _rootAuthorizationState =
         MutableStateFlow(RootAuthorizationState.CHECKING)
@@ -211,6 +215,18 @@ class AppContainer(context: Context) {
 
             _rootAuthorizationState.value = RootAuthorizationState.GRANTED
             _diagnostics.value = snapshot
+
+            val isRussian =
+                appContext.resources.configuration.locales[0].language == "ru"
+            val checklist = buildReadinessChecklist(
+                data = snapshot,
+                isRussian = isRussian,
+                adbOffLabel = appContext.getString(R.string.diag_adb_off)
+            )
+            if (themePreferences.loadHistoryEnabled()) {
+                diagnosticsHistoryStore.save(checklist)
+            }
+
             snapshot
         } catch (cancelled: CancellationException) {
             throw cancelled
