@@ -74,7 +74,7 @@ class MagiskRootStrategy(
         shell.exec("settings put global adb_enabled 0")
 
     override suspend fun disableAllModules(): ShellResult =
-        shell.exec("for d in /data/adb/modules/*; do [ -d \"\$d\" ] && touch \"\$d/disable\"; done")
+        shell.exec(DISABLE_ALL_MODULES_COMMAND)
 
     override suspend fun reboot(target: RebootTarget): ShellResult =
         shell.exec(target.shellCommand)
@@ -122,11 +122,7 @@ class KernelSuRootStrategy(
         shell.exec("settings put global adb_enabled 0")
 
     override suspend fun disableAllModules(): ShellResult =
-        shell.exec(
-            "if command -v ksud >/dev/null 2>&1; then " +
-                "for d in /data/adb/modules/*; do [ -d \"\$d\" ] && touch \"\$d/disable\"; done; " +
-                "else exit 1; fi"
-        )
+        shell.exec("if command -v ksud >/dev/null 2>&1; then $DISABLE_ALL_MODULES_COMMAND; else false; fi")
 
     override suspend fun reboot(target: RebootTarget): ShellResult =
         shell.exec(target.shellCommand)
@@ -161,7 +157,7 @@ class APatchRootStrategy(
         shell.exec("settings put global adb_enabled 0")
 
     override suspend fun disableAllModules(): ShellResult =
-        shell.exec("for d in /data/adb/modules/*; do [ -d \"\$d\" ] && touch \"\$d/disable\"; done")
+        shell.exec(DISABLE_ALL_MODULES_COMMAND)
 
     override suspend fun reboot(target: RebootTarget): ShellResult =
         shell.exec(target.shellCommand)
@@ -197,5 +193,13 @@ fun RootStrategy(shell: RootShellExecutor, manager: RootManagerType): RootStrate
     RootManagerType.APATCH -> APatchRootStrategy(shell)
     RootManagerType.UNKNOWN -> FallbackRootStrategy(shell)
 }
+
+/**
+ * Без `exit`: команда идёт в общий root-shell, и `exit` закрыл бы его.
+ * Пустая папка модулей ошибкой не считается.
+ */
+internal const val DISABLE_ALL_MODULES_COMMAND =
+    "( rc=0; for d in /data/adb/modules/*; do if [ -d \"\$d\" ]; then touch \"\$d/disable\" || rc=1; fi; done; " +
+        "[ \$rc -eq 0 ] )"
 
 private fun shellQuote(value: String): String = "'${value.replace("'", "'\\''")}'"

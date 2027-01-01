@@ -1,5 +1,9 @@
 package io.rootease.ui.banks
 
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -42,6 +46,7 @@ fun BanksScreen(
     val context = LocalContext.current
     val catalogApps by container.banks.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
+    var pendingClear by remember { mutableStateOf<BankAppEntry?>(null) }
 
     val installedApps = remember(catalogApps) {
         catalogApps.filter { entry ->
@@ -80,9 +85,9 @@ fun BanksScreen(
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = if (isRussian) {
-                                "В базе banks.json сейчас ${catalogApps.size} приложений (обновляется через GitHub). Полная логика скрытия и ручного выбора будет добавлена на Шаге 3."
+                                "В базе ${catalogApps.size} приложений. Ни одно из них не найдено на этом устройстве."
                             } else {
-                                "banks.json currently tracks ${catalogApps.size} apps (updated via GitHub). Full adaptive hiding & manual picker arrive in Step 3."
+                                "The catalog lists ${catalogApps.size} apps. None of them were found on this device."
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -95,21 +100,46 @@ fun BanksScreen(
                 BankItemCard(
                     entry = app,
                     isRussian = isRussian,
-                    onClearData = {
+                    onClearData = { pendingClear = app }
+                )
+            }
+        }
+    }
+
+    pendingClear?.let { app ->
+        val name = app.name.resolve(isRussian)
+        AlertDialog(
+            onDismissRequest = { pendingClear = null },
+            title = { Text(stringResource(R.string.banks_clear_data)) },
+            text = {
+                Text(
+                    if (isRussian) "Все данные «$name» будут удалены, потребуется войти заново. Продолжить?"
+                    else "All data of $name will be erased and you will need to sign in again. Continue?"
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        pendingClear = null
                         scope.launch {
                             val res = container.clearAppData(app.packageName)
                             onMessage(
                                 if (res.isSuccess) {
-                                    if (isRussian) "Данные ${app.name.ru} очищены" else "${app.name.en} data cleared"
+                                    if (isRussian) "Данные $name очищены" else "$name data cleared"
                                 } else {
                                     res.outputText.ifBlank { res.err.firstOrNull() ?: "pm clear failed" }
                                 }
                             )
                         }
                     }
-                )
+                ) { Text(stringResource(R.string.action_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingClear = null }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
             }
-        }
+        )
     }
 }
 

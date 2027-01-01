@@ -153,6 +153,19 @@ class PluginCompatibilityChecker {
             }
         }
 
+        // 5d. Shamiko работает только при выключенном Enforce DenyList
+        if (
+            normalizedTargetId.contains("shamiko") &&
+            currentRoot == RootManagerType.MAGISK &&
+            snapshot.zygiskInfo.isMagiskEnforceDenylistOn
+        ) {
+            warnings += if (isRussian) {
+                "Включён Enforce DenyList. Выключите его, иначе Shamiko не будет работать."
+            } else {
+                "Enforce DenyList is on. Turn it off, otherwise Shamiko will not work."
+            }
+        }
+
         // 6. Предупреждение, если модулю требуется активный Zygisk, а он выключен
         if (meta?.requiresZygisk == true && !snapshot.zygiskInfo.isActive) {
             warnings += if (isRussian) {

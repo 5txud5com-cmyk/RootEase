@@ -1,5 +1,6 @@
 package io.rootease.ui.settings
 
+import io.rootease.core.diagnostics.compareChecks
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -106,6 +107,29 @@ fun SettingsScreen(
                 enabled = historyCount > 0
             ) {
                 Text(if (isRussian) "Очистить историю" else "Clear history")
+            }
+        }
+
+        if (historyEntries.isEmpty()) {
+            Text(
+                text = if (isRussian) "Сохранённых проверок пока нет" else "No saved checks yet",
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+
+        if (historyEntries.size >= 2) {
+            HorizontalDivider()
+            Text(
+                text = if (isRussian) "Изменения с прошлой проверки" else "Changes since the previous check",
+                style = MaterialTheme.typography.titleMedium
+            )
+            val changes = compareChecks(historyEntries[1].results, historyEntries[0].results)
+            if (changes.isEmpty()) {
+                Text(if (isRussian) "Статусы не изменились" else "No status changes")
+            } else {
+                changes.forEach { change ->
+                    Text("${change.title}: ${change.before?.name ?: "—"} → ${change.after?.name ?: "—"}")
+                }
             }
         }
 

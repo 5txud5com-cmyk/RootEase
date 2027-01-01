@@ -27,6 +27,13 @@
 
 ---
 
+## Сборка / Build
+
+APK собирается в GitHub Actions: **Android CI & Public Release Build → Run workflow**.
+Без секретов получается debug-сборка. Для подписанного релиза нужны все четыре секрета:
+`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
+Тег `v*` создаёт GitHub Release. Список изменений: [`CHANGELOG.md`](CHANGELOG.md).
+
 ## Документация
 
 Подробная архитектура, матрица Root-команд и пошаговый план разработки находятся в [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).

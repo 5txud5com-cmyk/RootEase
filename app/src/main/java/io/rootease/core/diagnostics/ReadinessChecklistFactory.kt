@@ -66,12 +66,12 @@ fun buildReadinessChecklist(
             id = "adb",
             title = if (isRussian) "Отладка по USB (adb_enabled)" else "USB Debugging (adb_enabled)",
             detail = if (data.device.isAdbEnabled) {
-                if (isRussian) "Включена — Сбер, Т-Банк, Альфа и ВТБ часто блокируют запуск"
-                else "Enabled — many banking apps block launch when ADB is ON"
+                if (isRussian) "Включена — некоторые банковские приложения могут это учитывать"
+                else "Enabled — some banking apps may check this setting"
             } else {
                 adbOffLabel
             },
-            status = if (data.device.isAdbEnabled) CheckStatus.FAIL else CheckStatus.PASS,
+            status = if (data.device.isAdbEnabled) CheckStatus.WARNING else CheckStatus.PASS,
             canQuickFix = data.device.isAdbEnabled
         )
     )
@@ -83,12 +83,36 @@ fun buildReadinessChecklist(
             id = "traces",
             title = if (isRussian) "Следы Root-менеджеров" else "Visible Root Traces",
             detail = if (nonSelfTraces.isEmpty()) {
-                if (isRussian) "Нескрытые менеджеры не найдены (не забудьте скрыть сам RootEase через HMA-OSS)"
-                else "No third-party root managers exposed (remember to hide RootEase via HMA-OSS)"
+                if (isRussian) "Известные пакеты Root-менеджеров не найдены. Это не гарантирует, что Root не обнаружат"
+                else "No known root manager packages found. This does not guarantee that root is undetectable"
             } else {
                 nonSelfTraces.joinToString(", ") { "${it.label} (${it.packageName})" }
             },
             status = if (nonSelfTraces.isEmpty()) CheckStatus.PASS else CheckStatus.WARNING
+        )
+    )
+
+    // 6. Остатки другого Root-менеджера
+    if (data.rootInfo.hasConflictingRootTraces) {
+        add(
+            ReadinessCheckItem(
+                id = "root_remnants",
+                title = if (isRussian) "Остатки другого Root-менеджера" else "Other root manager leftovers",
+                detail = data.rootInfo.conflictingNotes.joinToString("\n"),
+                status = CheckStatus.WARNING
+            )
+        )
+    }
+
+    // 7. Состояние загрузчика (только информация)
+    val unknown = if (isRussian) "неизвестно" else "unknown"
+    add(
+        ReadinessCheckItem(
+            id = "verified_boot",
+            title = "Verified Boot",
+            detail = "verifiedbootstate: ${data.device.verifiedBootState.ifBlank { unknown }}, " +
+                "flash.locked: ${data.device.flashLocked.ifBlank { unknown }}",
+            status = CheckStatus.INFO
         )
     )
 }

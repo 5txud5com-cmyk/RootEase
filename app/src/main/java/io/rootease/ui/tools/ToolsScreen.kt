@@ -1,16 +1,16 @@
 package io.rootease.ui.tools
 
+import android.content.Intent
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -27,9 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.rootease.R
-import io.rootease.core.model.CheckStatus
 import io.rootease.di.AppContainer
-import io.rootease.ui.components.StatusBadge
 import kotlinx.coroutines.launch
 
 @Composable
@@ -41,6 +39,7 @@ fun ToolsScreen(
     val cloudStatus by container.cloudStatus.collectAsStateWithLifecycle()
     val snapshot by container.diagnostics.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -68,35 +67,13 @@ fun ToolsScreen(
                         style = MaterialTheme.typography.titleMedium
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        StatusBadge(text = "BASIC", status = CheckStatus.INFO)
-                        StatusBadge(text = "DEVICE", status = CheckStatus.INFO)
-                        StatusBadge(text = "STRONG", status = CheckStatus.INFO)
-                    }
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
-                        text = if (isRussian) {
-                            "Клиент PlayIntegrityClient и Cloudflare Worker (worker/src/index.ts) готовы к подключению Project Number на Шаге 5."
-                        } else {
-                            "PlayIntegrityClient and Cloudflare Worker (worker/src/index.ts) are wired and ready for your Project Number in Step 5."
-                        },
+                        text = if (isRussian) "Проверка Play Integrity пока не подключена в этой версии."
+                        else "The Play Integrity check is not available in this version yet.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Button(
-                        onClick = {
-                            onMessage(
-                                if (isRussian) {
-                                    "Укажите ваш Google Cloud Project Number и URL воркера в gradle.properties (Шаг 5)"
-                                } else {
-                                    "Configure your Google Cloud Project Number and Worker URL in gradle.properties (Step 5)"
-                                }
-                            )
-                        }
-                    ) {
-                        Text(stringResource(R.string.tools_run_check))
-                    }
                 }
             }
         }
@@ -168,6 +145,18 @@ fun ToolsScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    OutlinedButton(
+                        enabled = snapshot != null,
+                        onClick = {
+                            val send = Intent(Intent.ACTION_SEND)
+                                .setType("text/plain")
+                                .putExtra(Intent.EXTRA_TEXT, reportText)
+                            context.startActivity(Intent.createChooser(send, null))
+                        }
+                    ) {
+                        Text(if (isRussian) "Поделиться" else "Share")
+                    }
                 }
             }
         }

@@ -62,6 +62,9 @@ fun DiagnosticsScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             CircularProgressIndicator()
+            TextButton(onClick = { scope.launch { container.refreshDiagnostics() } }) {
+                Text(stringResource(R.string.action_refresh))
+            }
         }
         return
     }
@@ -292,13 +295,13 @@ private fun diagnosticHelpText(
         }
 
         "adb" -> if (isRussian) {
-            if (item.status == CheckStatus.FAIL) {
+            if (item.status == CheckStatus.WARNING) {
                 "Отладка по USB включена. Некоторые банковские приложения могут ограничивать работу при включённой отладке. Если ADB не нужен, нажми «Отключить ADB». Если используешь его для разработки, можешь оставить включённым."
             } else {
                 "Отладка по USB отключена. При необходимости её можно включить в параметрах разработчика Android."
             }
         } else {
-            if (item.status == CheckStatus.FAIL) {
+            if (item.status == CheckStatus.WARNING) {
                 "USB debugging is enabled. Some banking apps may restrict operation while it is enabled. Disable it if you do not need ADB."
             } else {
                 "USB debugging is disabled. You can enable it in Android Developer options when needed."
