@@ -1,5 +1,6 @@
 package io.rootease.ui.diagnostics
 
+import io.rootease.ui.components.statusLabel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -185,7 +186,7 @@ fun DiagnosticsScreen(
                             style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.weight(1f)
                         )
-                        StatusBadge(text = item.status.name, status = item.status)
+                        StatusBadge(text = statusLabel(item.status, isRussian), status = item.status)
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(

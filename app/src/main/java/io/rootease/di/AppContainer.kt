@@ -443,6 +443,19 @@ class AppContainer(context: Context) {
         return currentStrategy().reboot(target)
     }
 
+    /** Добавляет приложение в DenyList. Только для Magisk. */
+    suspend fun hideFromRoot(packageName: String): ShellResult {
+        rootAccessError()?.let { return it }
+        val snapshot = diagnostics.value
+        if (snapshot == null || snapshot.rootInfo.manager != RootManagerType.MAGISK) {
+            return ShellResult(-1, emptyList(), listOf("Magisk only"))
+        }
+        val result = RootStrategy(shell, snapshot.rootInfo.manager)
+            .hideApps(listOf(packageName), snapshot.zygiskInfo)
+        refreshDiagnostics()
+        return result
+    }
+
     suspend fun clearAppData(packageName: String): ShellResult {
         rootAccessError()?.let { return it }
 

@@ -31,15 +31,15 @@
     <string name="diag_fix_disable_adb">Disable USB Debugging</string>
 
     <!-- Banks Module -->
-    <string name="banks_title">Banks &amp; Apps Wizard</string>
-    <string name="banks_subtitle">Adaptive hiding, 1-tap cache clear, and ADB guard</string>
-    <string name="banks_clear_data">Clear Data (pm clear)</string>
+    <string name="banks_title">Banks</string>
+    <string name="banks_subtitle">Hide root and reset app data</string>
+    <string name="banks_clear_data">Reset app data</string>
     <string name="banks_cheatsheet_title">Why does the bank still detect Root?</string>
-    <string name="banks_empty">No known banking apps from banks.json were found on this device.</string>
+    <string name="banks_empty">No banking apps from the list were found.</string>
 
     <!-- Plugins Module -->
-    <string name="plugins_title">Safe Plugin Catalog</string>
-    <string name="plugins_subtitle">Compatibility checks, SHA-256 verification, and bootloop guard</string>
+    <string name="plugins_title">Modules</string>
+    <string name="plugins_subtitle">System add-ons with compatibility checks</string>
     <string name="plugins_install">Install</string>
     <string name="plugins_installed">Installed</string>
     <string name="plugins_no_zip">No ZIP available</string>
@@ -47,7 +47,7 @@
     <string name="plugins_reboot_now">Reboot</string>
     <string name="plugins_close">Close</string>
     <string name="plugins_emergency_disable">Disable All Modules</string>
-    <string name="plugins_emergency_desc">Creates disable flags in /data/adb/modules/* to recover from bootloops</string>
+    <string name="plugins_emergency_desc">If a module causes trouble: all modules will be disabled after a reboot.</string>
 
     <!-- Tools Module -->
     <string name="tools_title">Tools</string>

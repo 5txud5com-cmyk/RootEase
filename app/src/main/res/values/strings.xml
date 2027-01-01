@@ -31,15 +31,15 @@
     <string name="diag_fix_disable_adb">Выключить отладку по USB</string>
 
     <!-- Модуль банков -->
-    <string name="banks_title">Мастер банков и приложений</string>
-    <string name="banks_subtitle">Адаптивное скрытие, сброс кэша в 1 клик и защита ADB</string>
-    <string name="banks_clear_data">Сбросить данные (pm clear)</string>
+    <string name="banks_title">Банки</string>
+    <string name="banks_subtitle">Скрытие root и сброс данных приложений</string>
+    <string name="banks_clear_data">Сбросить данные</string>
     <string name="banks_cheatsheet_title">Почему банк всё ещё видит Root?</string>
-    <string name="banks_empty">Известные банковские приложения из banks.json не найдены на устройстве.</string>
+    <string name="banks_empty">Банковские приложения из списка не найдены.</string>
 
     <!-- Модуль плагинов -->
-    <string name="plugins_title">Безопасный каталог плагинов</string>
-    <string name="plugins_subtitle">Фильтр совместимости, SHA-256 и защита от бутлупа</string>
+    <string name="plugins_title">Модули</string>
+    <string name="plugins_subtitle">Дополнения для системы с проверкой совместимости</string>
     <string name="plugins_install">Установить</string>
     <string name="plugins_installed">Установлено</string>
     <string name="plugins_no_zip">Нет .zip архива</string>
@@ -47,7 +47,7 @@
     <string name="plugins_reboot_now">Перезагрузить</string>
     <string name="plugins_close">Закрыть</string>
     <string name="plugins_emergency_disable">Отключить все модули</string>
-    <string name="plugins_emergency_desc">Создаёт флаг disable в /data/adb/modules/* для выхода из бутлупа</string>
+    <string name="plugins_emergency_desc">Если после модуля телефон работает плохо: все модули отключатся после перезагрузки.</string>
 
     <!-- Модуль утилит -->
     <string name="tools_title">Утилиты</string>

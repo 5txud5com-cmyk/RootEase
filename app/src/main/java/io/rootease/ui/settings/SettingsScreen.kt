@@ -1,5 +1,6 @@
 package io.rootease.ui.settings
 
+import io.rootease.ui.components.statusLabel
 import io.rootease.ui.components.OnboardingDialog
 import io.rootease.core.diagnostics.compareChecks
 import androidx.compose.foundation.layout.Arrangement
@@ -142,7 +143,7 @@ fun SettingsScreen(
                 Text(if (isRussian) "Статусы не изменились" else "No status changes")
             } else {
                 changes.forEach { change ->
-                    Text("${change.title}: ${change.before?.name ?: "—"} → ${change.after?.name ?: "—"}")
+                    Text("${change.title}: ${statusLabel(change.before, isRussian)} → ${statusLabel(change.after, isRussian)}")
                 }
             }
         }

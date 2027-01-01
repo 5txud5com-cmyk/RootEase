@@ -139,6 +139,20 @@ fun PluginsScreen(
             )
         }
 
+        item {
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = if (isRussian) {
+                        "Модуль это дополнение для системы.\n• СОВМЕСТИМО: проверки пройдены, но это не гарантия.\n• ВНИМАНИЕ: сначала прочитай предупреждение.\n• ЗАБЛОКИРОВАНО: причина написана в карточке.\nСтавь по одному модулю и перезагружайся после каждого."
+                    } else {
+                        "A module is a system add-on.\n• COMPATIBLE: checks passed, but it is not a guarantee.\n• WARNING: read the warning first.\n• BLOCKED: the reason is on the card.\nInstall one module at a time and reboot after each."
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(16.dp)
+                )
+            }
+        }
+
         // Аварийное отключение всех модулей (защита от бутлупа)
         item {
             Card(

@@ -1,5 +1,7 @@
 package io.rootease.ui.banks
 
+import io.rootease.core.root.RootManagerType
+import io.rootease.ui.diagnostics.openRootManager
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +49,8 @@ fun BanksScreen(
     val catalogApps by container.banks.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var pendingClear by remember { mutableStateOf<BankAppEntry?>(null) }
+    var pendingHide by remember { mutableStateOf<BankAppEntry?>(null) }
+    val snapshot by container.diagnostics.collectAsStateWithLifecycle()
 
     val installedApps = remember(catalogApps) {
         catalogApps.filter { entry ->
@@ -72,6 +76,20 @@ fun BanksScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+
+        item {
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = if (isRussian) {
+                        "Здесь банковские приложения из нашего списка, найденные на телефоне. «Скрыть root» помогает не всегда: банк может заметить root другим способом."
+                    } else {
+                        "Banking apps from our list found on this phone. Hiding root does not always work: a bank may detect it in other ways."
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(16.dp)
+                )
+            }
         }
 
         if (installedApps.isEmpty()) {
@@ -100,7 +118,8 @@ fun BanksScreen(
                 BankItemCard(
                     entry = app,
                     isRussian = isRussian,
-                    onClearData = { pendingClear = app }
+                    onClearData = { pendingClear = app },
+                    onHide = { pendingHide = app }
                 )
             }
         }
@@ -141,13 +160,91 @@ fun BanksScreen(
             }
         )
     }
+
+    pendingHide?.let { app ->
+        val name = app.name.resolve(isRussian)
+        val manager = snapshot?.rootInfo?.manager ?: RootManagerType.UNKNOWN
+        val isMagisk = manager == RootManagerType.MAGISK
+        val message = when (manager) {
+            RootManagerType.MAGISK -> {
+                val shamiko = snapshot?.zygiskInfo?.hasShamikoInstalled == true
+                if (isRussian) {
+                    "«$name» будет добавлен в DenyList. Enforce DenyList будет " +
+                        (if (shamiko) "выключен, так как установлен Shamiko." else "включён.")
+                } else {
+                    "$name will be added to the DenyList. Enforce DenyList will be turned " +
+                        (if (shamiko) "off because Shamiko is installed." else "on.")
+                }
+            }
+            RootManagerType.KERNELSU, RootManagerType.KERNELSU_NEXT -> if (isRussian) {
+                "1. Открой ${manager.displayName}.\n2. Найди «$name» в списке приложений.\n3. Убедись, что Superuser выключен.\n4. В профиле приложения включи размонтирование модулей (Umount modules).\n5. Полностью закрой «$name» и открой снова."
+            } else {
+                "1. Open ${manager.displayName}.\n2. Find $name in the app list.\n3. Make sure Superuser is off.\n4. In the app profile, turn on Umount modules.\n5. Fully close $name and open it again."
+            }
+            RootManagerType.APATCH -> if (isRussian) {
+                "1. Открой APatch.\n2. Найди «$name».\n3. Убедись, что root выключен.\n4. Включи Exclude Modifications.\n5. Перезапусти приложение."
+            } else {
+                "1. Open APatch.\n2. Find $name.\n3. Make sure root is off.\n4. Turn on Exclude Modifications.\n5. Restart the app."
+            }
+            RootManagerType.UNKNOWN -> if (isRussian) "Сначала выдай RootEase root-доступ."
+            else "Grant RootEase root access first."
+        }
+
+        AlertDialog(
+            onDismissRequest = { pendingHide = null },
+            title = { Text(if (isRussian) "Скрыть root" else "Hide root") },
+            text = { Text(message) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        pendingHide = null
+                        if (isMagisk) {
+                            scope.launch {
+                                val res = container.hideFromRoot(app.packageName)
+                                onMessage(
+                                    if (res.isSuccess) {
+                                        if (isRussian) "Добавлено. Перезапусти приложение банка."
+                                        else "Added. Restart the banking app."
+                                    } else {
+                                        res.err.firstOrNull()
+                                            ?: if (isRussian) "Не получилось" else "Failed"
+                                    }
+                                )
+                            }
+                        } else if (manager != RootManagerType.UNKNOWN) {
+                            if (!openRootManager(context, manager)) {
+                                onMessage(
+                                    if (isRussian) "Открой Root-приложение вручную"
+                                    else "Open your root app manually"
+                                )
+                            }
+                        }
+                    }
+                ) {
+                    Text(
+                        when {
+                            isMagisk -> stringResource(R.string.action_confirm)
+                            manager == RootManagerType.UNKNOWN -> "OK"
+                            else -> if (isRussian) "Открыть Root-приложение" else "Open root app"
+                        }
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingHide = null }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            }
+        )
+    }
 }
 
 @Composable
 private fun BankItemCard(
     entry: BankAppEntry,
     isRussian: Boolean,
-    onClearData: () -> Unit
+    onClearData: () -> Unit,
+    onHide: () -> Unit
 ) {
     val status = when (entry.strictness) {
         "critical" -> CheckStatus.FAIL
@@ -172,7 +269,14 @@ private fun BankItemCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                StatusBadge(text = entry.strictness.uppercase(), status = status)
+                StatusBadge(
+                    text = when (entry.strictness) {
+                        "critical" -> if (isRussian) "ОЧЕНЬ СТРОГИЙ" else "VERY STRICT"
+                        "high" -> if (isRussian) "СТРОГИЙ" else "STRICT"
+                        else -> if (isRussian) "ОБЫЧНЫЙ" else "NORMAL"
+                    },
+                    status = status
+                )
             }
             Spacer(modifier = Modifier.height(8.dp))
             Text(
@@ -181,6 +285,9 @@ private fun BankItemCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(10.dp))
+            Button(onClick = onHide) {
+                Text(if (isRussian) "Скрыть root" else "Hide root")
+            }
             OutlinedButton(onClick = onClearData) {
                 Text(stringResource(R.string.banks_clear_data))
             }
