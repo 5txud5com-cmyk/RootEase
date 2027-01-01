@@ -1,5 +1,7 @@
 package io.rootease.di
 
+import io.rootease.core.backup.BackupController
+import io.rootease.core.backup.FullBackup
 import io.rootease.core.recovery.RestorePlan
 import io.rootease.core.recovery.applyRestore
 import android.content.Context
@@ -57,6 +59,7 @@ class AppContainer(context: Context) {
     val pluginInstallManager: PluginInstallManager = PluginInstallManager(appContext, shell)
     val themePreferences: ThemePreferences = ThemePreferences(appContext)
     val diagnosticsHistoryStore = DiagnosticsHistoryStore(appContext)
+    val backupController by lazy { BackupController(FullBackup(shell), scope) }
 
     private val _rootAuthorizationState =
         MutableStateFlow(RootAuthorizationState.CHECKING)

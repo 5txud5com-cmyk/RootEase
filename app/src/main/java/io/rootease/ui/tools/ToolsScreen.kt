@@ -131,6 +131,10 @@ fun ToolsScreen(
         }
 
         item {
+            RecoveryInfoCard(isRussian = isRussian, onMessage = onMessage)
+        }
+
+        item {
             ToolCard(
                 title = stringResource(R.string.tools_play_integrity),
                 description = tr(

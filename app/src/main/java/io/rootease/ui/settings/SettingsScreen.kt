@@ -77,6 +77,10 @@ fun SettingsScreen(
 
         HorizontalDivider()
 
+        FullBackupSection(container = container, isRussian = isRussian)
+
+        HorizontalDivider()
+
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
